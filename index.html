@@ -3,475 +3,442 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5f5f7">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17171c" media="(prefers-color-scheme: dark)">
 <title>통역 OT 계산기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
+  /*
+    색·라운드·간격 값은 디자인 아티클에 수치가 없어 직접 정했다(아티클에 근거 없음).
+    규칙: 강조색은 가장 중요한 것 하나에, 다크모드는 대비를 따로, 모서리는 하나의 기준(16px).
+  */
   :root {
-    --bg: #f5f5f7;
-    --card: #ffffff;
-    --text: #1d1d1f;
-    --sub: #6e6e73;
-    --hair: #d2d2d7;
-    --fill: #e8e8ed;
-    --blue: #0071e3;
-    --blue-press: #0062c4;
-    --green: #248a3d;
-    --orange: #c93400;
-    --radius: 18px;
+    --bg: #ffffff;
+    --text: #191f28;
+    --sub: #6b7684;
+    --weak: #b0b8c1;
+    --fill: #f2f4f6;
+    --line: #e5e8eb;
+    --blue: #3182f6;
+    --blue-press: #1b64da;
+    --blue-weak: #e8f3ff;
+    --r: 16px;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #000000;
-      --card: #1c1c1e;
-      --text: #f5f5f7;
-      --sub: #98989d;
-      --hair: #38383a;
-      --fill: #2c2c2e;
-      --blue: #0a84ff;
-      --blue-press: #409cff;
-      --green: #30d158;
-      --orange: #ff9f0a;
+      --bg: #17171c;
+      --text: #f9fafb;
+      --sub: #9ea5b0;
+      --weak: #5c6370;
+      --fill: #2c2c35;
+      --line: #2c2c35;
+      --blue: #4593fc;
+      --blue-press: #6aa8ff;
+      --blue-weak: #1c2a44;
     }
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { -webkit-text-size-adjust: 100%; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { background: var(--bg); }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Apple SD Gothic Neo", "Helvetica Neue", "Noto Sans KR", sans-serif;
-    background: var(--bg);
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
     color: var(--text);
     -webkit-font-smoothing: antialiased;
-    letter-spacing: -0.01em;
-    min-height: 100vh;
-    padding: env(safe-area-inset-top) 20px calc(40px + env(safe-area-inset-bottom));
+    word-break: keep-all;
+    min-height: 100dvh;
   }
-  .wrap { max-width: 520px; margin: 0 auto; }
-  header { padding: 48px 4px 24px; }
-  .eyebrow { font-size: 13px; font-weight: 600; color: var(--sub); text-transform: uppercase; letter-spacing: 0.04em; }
-  h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.03em; margin-top: 6px; line-height: 1.15; }
-  .lead { font-size: 17px; color: var(--sub); margin-top: 8px; line-height: 1.45; }
+  .num { font-variant-numeric: tabular-nums; }
+  .app { max-width: 480px; margin: 0 auto; min-height: 100dvh; display: flex; flex-direction: column; }
 
-  .card { background: var(--card); border-radius: var(--radius); padding: 24px; margin-bottom: 16px; }
-  .screen { display: none; animation: rise .35s cubic-bezier(.2,.8,.2,1); }
+  /* 상단 바 + 진행 바 */
+  .nav { height: 56px; display: flex; align-items: center; justify-content: space-between; padding: env(safe-area-inset-top) 8px 0; flex-shrink: 0; }
+  .icon-btn { width: 44px; height: 44px; border: none; background: none; color: var(--text); display: grid; place-items: center; cursor: pointer; border-radius: 12px; }
+  .icon-btn:active { background: var(--fill); }
+  .icon-btn[hidden] { visibility: hidden; display: grid; }
+  .nav-text { border: none; background: none; color: var(--sub); font: inherit; font-size: 16px; padding: 10px 12px; cursor: pointer; }
+  .bar { height: 3px; background: var(--line); flex-shrink: 0; }
+  .bar > div { height: 100%; width: 0; background: var(--blue); transition: width .5s cubic-bezier(.16,1,.3,1); }
+
+  /* 화면 */
+  main { flex: 1; padding: 28px 24px 180px; }
+  .screen { display: none; }
   .screen.active { display: block; }
-  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .screen.active > * { animation: up .5s cubic-bezier(.16,1,.3,1) both; }
+  .screen.active > *:nth-child(2) { animation-delay: .04s; }
+  .screen.active > *:nth-child(3) { animation-delay: .08s; }
+  .screen.active > *:nth-child(4) { animation-delay: .12s; }
+  .screen.active > *:nth-child(5) { animation-delay: .16s; }
+  .screen.active > *:nth-child(n+6) { animation-delay: .2s; }
+  @keyframes up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .screen.active > * { animation: none; } }
 
-  /* progress */
-  .progress { height: 4px; background: var(--fill); border-radius: 2px; overflow: hidden; margin: 0 4px 20px; }
-  .progress > div { height: 100%; background: var(--blue); border-radius: 2px; transition: width .4s cubic-bezier(.2,.8,.2,1); }
+  .eyebrow { font-size: 17px; color: var(--sub); font-weight: 500; }
+  .title { font-size: 26px; line-height: 1.38; font-weight: 700; letter-spacing: -0.02em; margin-top: 8px; white-space: pre-line; }
+  .title .em { color: var(--blue); }
 
-  /* stepper */
-  .stepper { display: flex; align-items: center; justify-content: center; gap: 28px; padding: 12px 0 4px; }
-  .round {
-    width: 52px; height: 52px; border-radius: 50%; border: none; background: var(--fill);
-    color: var(--blue); font-size: 28px; font-weight: 400; cursor: pointer; line-height: 1;
-    transition: transform .1s, background .2s;
-  }
-  .round:active { transform: scale(.94); }
-  .round:disabled { color: var(--hair); cursor: default; }
-  .count { font-size: 64px; font-weight: 700; letter-spacing: -0.04em; min-width: 96px; text-align: center; font-variant-numeric: tabular-nums; }
-  .count-unit { text-align: center; color: var(--sub); font-size: 15px; }
+  /* 일수 스테퍼 */
+  .stepper { display: flex; align-items: center; justify-content: space-between; margin-top: 56px; background: var(--fill); border-radius: var(--r); padding: 12px; }
+  .stepper button { width: 56px; height: 56px; border-radius: 12px; border: none; background: var(--bg); color: var(--text); font-size: 26px; cursor: pointer; transition: transform .12s; }
+  .stepper button:active { transform: scale(.94); }
+  .stepper button:disabled { color: var(--weak); cursor: default; }
+  .stepper .val { font-size: 40px; font-weight: 700; letter-spacing: -0.03em; }
+  .stepper .val small { font-size: 22px; font-weight: 600; margin-left: 2px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .chip { border: none; background: var(--fill); color: var(--text); font: inherit; font-size: 15px; font-weight: 500; padding: 9px 16px; border-radius: 999px; cursor: pointer; }
+  .chip.on { background: var(--blue-weak); color: var(--blue); font-weight: 600; }
+  .rule { margin-top: 40px; font-size: 14px; color: var(--sub); line-height: 1.7; }
 
-  /* segmented */
-  .seg { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--fill); border-radius: 10px; padding: 2px; position: relative; }
-  .seg button {
-    border: none; background: transparent; font: inherit; font-size: 14px; font-weight: 500;
-    padding: 9px 4px; border-radius: 8px; cursor: pointer; color: var(--text); position: relative; z-index: 1;
-    transition: color .2s;
-  }
-  .seg .thumb {
-    position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px) / 3);
-    background: var(--card); border-radius: 8px; box-shadow: 0 3px 8px rgba(0,0,0,.12), 0 1px 1px rgba(0,0,0,.04);
-    transition: transform .3s cubic-bezier(.2,.8,.2,1);
-  }
-  @media (prefers-color-scheme: dark) { .seg .thumb { background: #636366; } }
-  .seg button.on { font-weight: 600; }
-
-  /* inputs */
-  .times { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
-  .field label { display: block; font-size: 13px; color: var(--sub); margin: 0 0 6px 4px; font-weight: 500; }
+  /* 시간 입력 */
+  .times { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 40px; }
+  .field { min-width: 0; }
+  .field label { display: block; font-size: 14px; color: var(--sub); margin-bottom: 8px; font-weight: 500; }
   .field input {
-    width: 100%; font: inherit; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums;
-    padding: 14px 14px; border-radius: 12px; border: 1px solid transparent; background: var(--fill);
-    color: var(--text); outline: none; transition: border-color .2s, background .2s; -webkit-appearance: none; appearance: none;
-    min-height: 56px;
+    width: 100%; height: 64px; border: 2px solid transparent; border-radius: var(--r); background: var(--fill);
+    color: var(--text); font: inherit; font-size: 20px; font-weight: 600; padding: 0 12px; outline: none; min-width: 0;
+    font-variant-numeric: tabular-nums; -webkit-appearance: none; appearance: none; transition: border-color .2s;
+    color-scheme: light dark;
   }
-  .field input:focus { border-color: var(--blue); background: var(--card); }
-  .preset-note { margin-top: 20px; padding: 16px; border-radius: 12px; background: var(--fill); font-size: 15px; color: var(--sub); line-height: 1.5; }
-  .preset-note b { color: var(--text); }
+  .field input:focus { border-color: var(--blue); }
+  .preview { margin-top: 20px; padding: 20px; border-radius: var(--r); background: var(--fill); }
+  .preview .k { font-size: 15px; color: var(--sub); }
+  .preview .v { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin-top: 4px; }
+  .preview .d { font-size: 14px; color: var(--sub); margin-top: 6px; line-height: 1.5; }
 
-  .daypay { display: flex; justify-content: space-between; align-items: baseline; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--hair); }
-  .daypay .k { font-size: 15px; color: var(--sub); }
-  .daypay .v { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-  .daydetail { font-size: 13px; color: var(--sub); text-align: right; margin-top: 4px; min-height: 18px; }
-  .ot { color: var(--orange); font-weight: 600; }
-  .err { color: var(--orange); font-size: 14px; margin-top: 12px; min-height: 0; }
+  .divider { display: flex; align-items: center; gap: 12px; margin: 36px 0 14px; color: var(--sub); font-size: 14px; }
+  .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 
-  /* buttons */
-  .actions { display: flex; gap: 12px; margin-top: 8px; }
-  .btn {
-    flex: 1; border: none; font: inherit; font-size: 17px; font-weight: 600; padding: 16px; border-radius: 14px;
-    cursor: pointer; transition: transform .1s, background .2s, opacity .2s;
+  .opt { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: none; background: none; color: var(--text); font: inherit; text-align: left; padding: 16px 4px; cursor: pointer; border-radius: 12px; }
+  .opt:active { background: var(--fill); }
+  .opt .t { font-size: 17px; font-weight: 600; }
+  .opt .s { font-size: 14px; color: var(--sub); margin-top: 3px; }
+  .opt .right { display: flex; align-items: center; gap: 8px; color: var(--sub); font-size: 16px; font-weight: 500; flex-shrink: 0; }
+  .opt .check { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--line); color: var(--bg); }
+  .opt.on .check { background: var(--blue); color: #fff; }
+
+  /* 결과 */
+  .rows { margin-top: 36px; }
+  .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 14px 0; }
+  .row .k { font-size: 16px; color: var(--sub); }
+  .row .v { font-size: 17px; font-weight: 600; text-align: right; }
+  .row .n { font-size: 13px; color: var(--sub); font-weight: 400; margin-top: 3px; }
+  .sep { height: 12px; background: var(--fill); margin: 20px -24px; }
+  .h2 { font-size: 20px; font-weight: 700; margin: 8px 0 8px; letter-spacing: -0.01em; }
+  .day { width: 100%; display: flex; align-items: center; gap: 14px; border: none; background: none; color: var(--text); font: inherit; text-align: left; padding: 14px 0; cursor: pointer; }
+  .day .badge { width: 40px; height: 40px; border-radius: 50%; background: var(--fill); display: grid; place-items: center; font-size: 14px; font-weight: 700; color: var(--sub); flex-shrink: 0; }
+  .day .mid { flex: 1; min-width: 0; }
+  .day .t { font-size: 16px; font-weight: 600; }
+  .day .s { font-size: 14px; color: var(--sub); margin-top: 3px; }
+  .day .p { font-size: 16px; font-weight: 600; text-align: right; white-space: nowrap; }
+  .day .p .s { text-align: right; }
+  .day .chev { color: var(--weak); flex-shrink: 0; }
+  .est { display: inline-block; font-size: 12px; color: var(--sub); background: var(--fill); padding: 1px 6px; border-radius: 6px; margin-left: 4px; vertical-align: 1px; }
+  .foot { font-size: 13px; color: var(--sub); line-height: 1.6; margin-top: 16px; }
+
+  /* 하단 CTA */
+  .cta-wrap {
+    position: fixed; left: 0; right: 0; bottom: 0; padding: 24px 20px calc(16px + env(safe-area-inset-bottom));
+    background: linear-gradient(to bottom, transparent, var(--bg) 28%);
   }
-  .btn:active { transform: scale(.98); }
-  .btn.primary { background: var(--blue); color: #fff; }
-  .btn.primary:hover { background: var(--blue-press); }
-  .btn.secondary { background: var(--fill); color: var(--blue); flex: 0 0 auto; padding: 16px 22px; }
-  .btn:disabled { opacity: .4; cursor: default; }
-  .link { background: none; border: none; color: var(--blue); font: inherit; font-size: 15px; cursor: pointer; padding: 6px; }
+  .cta-inner { max-width: 440px; margin: 0 auto; }
+  .cta { width: 100%; height: 56px; border: none; border-radius: var(--r); background: var(--blue); color: #fff; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; transition: transform .12s, background .2s, opacity .2s; }
+  .cta:active { transform: scale(.98); background: var(--blue-press); }
+  .cta:disabled { opacity: .35; cursor: default; transform: none; }
+  .sub-btn { display: block; margin: 10px auto 0; border: none; background: none; color: var(--sub); font: inherit; font-size: 15px; padding: 6px 12px; cursor: pointer; }
+  .sub-btn[hidden] { display: none; }
 
-  /* result */
-  .hero { text-align: center; padding: 32px 24px; }
-  .hero .k { font-size: 15px; color: var(--sub); font-weight: 500; }
-  .hero .big { font-size: 56px; font-weight: 700; letter-spacing: -0.04em; margin-top: 4px; font-variant-numeric: tabular-nums; line-height: 1.1; }
-  .hero .big small { font-size: 24px; font-weight: 600; color: var(--sub); margin-right: 4px; letter-spacing: 0; }
-  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
-  .split > div { background: var(--fill); border-radius: 12px; padding: 14px; text-align: left; }
-  .split .k { font-size: 13px; }
-  .split .v { font-size: 20px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
-
-  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--hair); border-radius: var(--radius); overflow: hidden; margin-bottom: 16px; }
-  .stat { background: var(--card); padding: 18px 20px; }
-  .stat .k { font-size: 13px; color: var(--sub); font-weight: 500; }
-  .stat .v { font-size: 22px; font-weight: 700; margin-top: 4px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-  .stat .n { font-size: 11px; color: var(--sub); margin-top: 4px; line-height: 1.35; }
-
-  .section-title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin: 28px 4px 12px; }
-  .list { background: var(--card); border-radius: var(--radius); overflow: hidden; }
-  .row { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; gap: 12px; cursor: pointer; }
-  .row + .row { border-top: 1px solid var(--hair); }
-  .row:hover { background: color-mix(in srgb, var(--fill) 50%, transparent); }
-  .row .l { min-width: 0; }
-  .row .t { font-size: 16px; font-weight: 600; }
-  .row .s { font-size: 13px; color: var(--sub); margin-top: 2px; }
-  .row .r { text-align: right; white-space: nowrap; }
-  .row .p { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 6px; background: var(--fill); color: var(--sub); margin-left: 6px; vertical-align: 2px; }
-  .tag.est { font-weight: 500; }
-
-  .footnote { font-size: 12px; color: var(--sub); line-height: 1.55; margin: 14px 4px 0; }
-  .rules { font-size: 13px; color: var(--sub); line-height: 1.7; }
-  .rules b { color: var(--text); font-weight: 600; }
-  .center { text-align: center; }
+  .toast { position: fixed; left: 50%; bottom: calc(150px + env(safe-area-inset-bottom)); transform: translate(-50%, 16px); opacity: 0; pointer-events: none; background: #4e5968; color: #fff; padding: 12px 18px; border-radius: 999px; font-size: 15px; font-weight: 500; transition: opacity .25s, transform .35s cubic-bezier(.16,1,.3,1); white-space: nowrap; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="eyebrow" id="eyebrow">통역 OT 계산기</div>
-    <h1 id="title">며칠 일하셨나요?</h1>
-    <p class="lead" id="lead">근무한 날 수를 선택하면 하루씩 출퇴근 시간을 물어볼게요.</p>
-  </header>
+<div class="app">
+  <div class="nav">
+    <button class="icon-btn" id="back" aria-label="뒤로" hidden>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="nav-text" id="reset" hidden>처음으로</button>
+  </div>
+  <div class="bar"><div id="bar"></div></div>
 
-  <div class="progress" id="progressWrap" style="display:none"><div id="progress"></div></div>
-
-  <!-- Screen 1: number of days -->
-  <section class="screen active" id="s-days">
-    <div class="card">
+  <main>
+    <!-- 1. 일수 -->
+    <section class="screen active" id="s-days">
+      <p class="eyebrow">통역 OT 계산</p>
+      <h1 class="title">며칠 일하셨나요?</h1>
       <div class="stepper">
-        <button class="round" id="minus" aria-label="하루 줄이기">−</button>
-        <div>
-          <div class="count" id="count">5</div>
-          <div class="count-unit">일</div>
-        </div>
-        <button class="round" id="plus" aria-label="하루 늘리기">+</button>
+        <button id="minus" aria-label="하루 빼기">−</button>
+        <div class="val num" id="count" aria-live="polite">5<small>일</small></div>
+        <button id="plus" aria-label="하루 더하기">+</button>
       </div>
-    </div>
-    <div class="actions"><button class="btn primary" id="start">시작하기</button></div>
-    <div class="card" style="margin-top:16px">
-      <div class="rules">
-        <b>계산 기준</b><br>
-        5시간 이하 → 하프타임 RM 225<br>
-        5–10시간 → 풀타임 RM 450<br>
-        10시간 초과 → RM 450 + 초과 1분당 RM 1
-      </div>
-    </div>
-  </section>
+      <div class="chips" id="quick"></div>
+      <p class="rule">5시간 이하는 하프타임 RM 225, 10시간까지는 풀타임 RM 450이에요.<br>10시간을 넘기면 1분마다 RM 1씩 더 받아요.</p>
+    </section>
 
-  <!-- Screen 2: per day -->
-  <section class="screen" id="s-day">
-    <div class="card">
-      <div class="seg" id="seg">
-        <div class="thumb" id="thumb"></div>
-        <button data-mode="time" class="on">시간 입력</button>
-        <button data-mode="full">풀타임</button>
-        <button data-mode="half">하프타임</button>
-      </div>
-
-      <div id="timeBox">
+    <!-- 2. 하루씩 -->
+    <section class="screen" id="s-day">
+      <p class="eyebrow" id="dayEyebrow">1일차</p>
+      <h1 class="title">출근하고 퇴근한
+시간을 알려주세요</h1>
+      <div>
         <div class="times">
-          <div class="field">
-            <label for="tin">출근 In</label>
-            <input type="time" id="tin" value="09:00">
-          </div>
-          <div class="field">
-            <label for="tout">퇴근 Out</label>
-            <input type="time" id="tout" value="18:00">
-          </div>
+          <div class="field"><label for="tin">출근</label><input type="time" id="tin"></div>
+          <div class="field"><label for="tout">퇴근</label><input type="time" id="tout"></div>
+        </div>
+        <div class="preview" id="preview">
+          <div class="k" id="pvK">이날 받는 금액</div>
+          <div class="v num" id="pvV">RM 450</div>
+          <div class="d" id="pvD"></div>
         </div>
       </div>
-
-      <div id="presetBox" class="preset-note" style="display:none"></div>
-
-      <div class="daypay">
-        <span class="k">이날 금액</span>
-        <span class="v" id="dayPay">RM 450</span>
+      <div class="divider">시간 기록이 없다면</div>
+      <div>
+        <button class="opt" data-mode="full">
+          <div><div class="t">풀타임이었어요</div><div class="s">OT 없이 넘어가요</div></div>
+          <div class="right num">RM 450 <span class="check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        </button>
+        <button class="opt" data-mode="half">
+          <div><div class="t">하프타임이었어요</div><div class="s">5시간 이하로 일한 날</div></div>
+          <div class="right num">RM 225 <span class="check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        </button>
       </div>
-      <div class="daydetail" id="dayDetail"></div>
-    </div>
+    </section>
 
-    <div class="actions">
-      <button class="btn secondary" id="back">이전</button>
-      <button class="btn primary" id="next">다음</button>
-    </div>
-  </section>
-
-  <!-- Screen 3: result -->
-  <section class="screen" id="s-result">
-    <div class="card hero">
-      <div class="k">총 받을 금액</div>
-      <div class="big" id="total"><small>RM</small>0</div>
-      <div class="split">
-        <div><div class="k" style="color:var(--sub)">기본 일당</div><div class="v" id="basePay">RM 0</div></div>
-        <div><div class="k" style="color:var(--sub)">OT 수당</div><div class="v ot" id="otPay">RM 0</div></div>
+    <!-- 3. 결과 -->
+    <section class="screen" id="s-result">
+      <p class="eyebrow" id="resEyebrow">5일 동안 받을 금액</p>
+      <h1 class="title">총 <span class="em num" id="total">RM 0</span>
+받을 수 있어요</h1>
+      <div class="rows">
+        <div class="row"><div class="k">기본 일당</div><div class="v num" id="basePay"></div></div>
+        <div class="row"><div class="k">OT 수당</div><div class="v num" id="otPay"></div></div>
+        <div class="row"><div class="k">총 일한 시간</div><div class="v num"><div id="hours"></div><div class="n" id="hoursNote"></div></div></div>
+        <div class="row"><div class="k">총 OT 시간</div><div class="v num"><div id="otHours"></div><div class="n" id="otNote"></div></div></div>
+        <div class="row"><div class="k">근무한 날</div><div class="v num" id="mix"></div></div>
       </div>
-    </div>
-
-    <div class="stats">
-      <div class="stat">
-        <div class="k">총 근무시간</div>
-        <div class="v" id="totalHours">0h</div>
-        <div class="n" id="hoursNote"></div>
+      <div class="sep"></div>
+      <div>
+        <h2 class="h2">날짜별로 보기</h2>
+        <div id="list"></div>
+        <p class="foot" id="foot"></p>
       </div>
-      <div class="stat">
-        <div class="k">총 OT 시간</div>
-        <div class="v ot" id="otHours">0m</div>
-        <div class="n" id="otNote"></div>
-      </div>
-      <div class="stat">
-        <div class="k">근무일</div>
-        <div class="v" id="dayCount">0일</div>
-        <div class="n" id="dayMix"></div>
-      </div>
-      <div class="stat">
-        <div class="k">하루 평균</div>
-        <div class="v" id="avgPay">RM 0</div>
-        <div class="n" id="avgHours"></div>
-      </div>
-    </div>
-
-    <div class="section-title">일별 내역</div>
-    <div class="list" id="list"></div>
-    <p class="footnote" id="footnote"></p>
-
-    <div class="actions" style="margin-top:24px">
-      <button class="btn secondary" id="copy">복사</button>
-      <button class="btn primary" id="restart">처음부터</button>
-    </div>
-  </section>
+    </section>
+  </main>
 </div>
+
+<div class="cta-wrap">
+  <div class="cta-inner">
+    <button class="cta" id="cta">다음</button>
+    <button class="sub-btn" id="sub" hidden>내역 복사하기</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 (() => {
-  const RATE_FULL = 450;
-  const RATE_HALF = RATE_FULL / 2;
-  const HALF_MAX = 5 * 60;   // 5시간 이하 → 하프
-  const FULL_MAX = 10 * 60;  // 10시간 초과분부터 OT
-  const OT_PER_MIN = 1;
-  const EST_MIN = { full: 10 * 60, half: 5 * 60 }; // 통계용 추정 시간
+  const RATE_FULL = 450, RATE_HALF = 225;
+  const HALF_MAX = 5 * 60, FULL_MAX = 10 * 60, OT_PER_MIN = 1;
+  const EST = { full: 10 * 60, half: 5 * 60 }; // 통계용: 시간 없이 고른 날
   const MAX_DAYS = 31;
 
   const $ = id => document.getElementById(id);
-  const state = { days: 5, cur: 0, entries: [] };
+  const S = { step: 'days', days: 5, cur: 0, entries: [], fromResult: false };
 
-  // ---------- calc ----------
+  // ---------- 계산 ----------
   const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
-  function duration(tin, tout) {
-    if (!tin || !tout) return null;
-    let d = toMin(tout) - toMin(tin);
-    if (d <= 0) d += 24 * 60; // 자정 넘긴 근무
-    return d;
-  }
+  const dur = (a, b) => { if (!a || !b) return null; let d = toMin(b) - toMin(a); if (d <= 0) d += 1440; return d; };
   function calc(e) {
-    if (e.mode === 'full') return { mins: EST_MIN.full, estimated: true, base: RATE_FULL, ot: 0, otMin: 0, kind: '풀타임' };
-    if (e.mode === 'half') return { mins: EST_MIN.half, estimated: true, base: RATE_HALF, ot: 0, otMin: 0, kind: '하프타임' };
-    const mins = duration(e.tin, e.tout);
+    if (e.mode === 'full') return { mins: EST.full, est: true, base: RATE_FULL, ot: 0, otMin: 0, kind: '풀타임' };
+    if (e.mode === 'half') return { mins: EST.half, est: true, base: RATE_HALF, ot: 0, otMin: 0, kind: '하프타임' };
+    const mins = dur(e.tin, e.tout);
     if (mins == null) return null;
-    if (mins <= HALF_MAX) return { mins, estimated: false, base: RATE_HALF, ot: 0, otMin: 0, kind: '하프타임' };
+    if (mins <= HALF_MAX) return { mins, est: false, base: RATE_HALF, ot: 0, otMin: 0, kind: '하프타임' };
     const otMin = Math.max(0, mins - FULL_MAX);
-    return { mins, estimated: false, base: RATE_FULL, ot: otMin * OT_PER_MIN, otMin, kind: otMin ? '풀타임 + OT' : '풀타임' };
+    return { mins, est: false, base: RATE_FULL, ot: otMin * OT_PER_MIN, otMin, kind: otMin ? '풀타임 + OT' : '풀타임' };
   }
 
-  // ---------- format ----------
+  // ---------- 형식 ----------
   const rm = n => 'RM ' + n.toLocaleString('en-MY');
-  function hm(mins) {
-    const h = Math.floor(mins / 60), m = mins % 60;
-    if (!h) return `${m}m`;
-    return m ? `${h}h ${m}m` : `${h}h`;
+  const hm = m => { const h = Math.floor(m / 60), r = m % 60; return h ? (r ? `${h}시간 ${r}분` : `${h}시간`) : `${r}분`; };
+
+  // ---------- 공통 ----------
+  function show(step) {
+    S.step = step;
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 's-' + step));
+    $('back').hidden = step === 'days';
+    $('reset').hidden = step !== 'result';
+    $('sub').hidden = step !== 'result';
+    window.scrollTo(0, 0);
+  }
+  const setBar = p => $('bar').style.width = (p * 100) + '%';
+  let toastT;
+  function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2500); }
+
+  // ---------- 1. 일수 ----------
+  const QUICK = [1, 3, 5, 7, 10, 14];
+  $('quick').innerHTML = QUICK.map(n => `<button class="chip" data-n="${n}">${n}일</button>`).join('');
+  function renderDays() {
+    $('count').innerHTML = `${S.days}<small>일</small>`;
+    $('minus').disabled = S.days <= 1;
+    $('plus').disabled = S.days >= MAX_DAYS;
+    document.querySelectorAll('#quick .chip').forEach(c => c.classList.toggle('on', +c.dataset.n === S.days));
+    $('cta').textContent = '다음';
+    $('cta').disabled = false;
+    setBar(0);
+  }
+  $('minus').onclick = () => { S.days = Math.max(1, S.days - 1); renderDays(); };
+  $('plus').onclick = () => { S.days = Math.min(MAX_DAYS, S.days + 1); renderDays(); };
+  $('quick').onclick = e => { const c = e.target.closest('.chip'); if (c) { S.days = +c.dataset.n; renderDays(); } };
+
+  function startDays() {
+    const prev = S.entries;
+    S.entries = Array.from({ length: S.days }, (_, i) => prev[i] || null);
+    S.cur = 0; S.fromResult = false;
+    openDay();
   }
 
-  // ---------- screens ----------
-  function show(id) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  // ---------- 2. 하루씩 ----------
+  function entry() {
+    if (!S.entries[S.cur]) {
+      // 전날 입력한 시간을 미리 채워 둔다
+      const p = S.entries.slice(0, S.cur).reverse().find(e => e && e.tin);
+      S.entries[S.cur] = { mode: 'time', tin: p ? p.tin : '09:00', tout: p ? p.tout : '18:00' };
+    }
+    return S.entries[S.cur];
   }
-  function header(eyebrow, title, lead) {
-    $('eyebrow').textContent = eyebrow;
-    $('title').textContent = title;
-    $('lead').textContent = lead;
-  }
-
-  // ---------- screen 1 ----------
-  function renderCount() {
-    $('count').textContent = state.days;
-    $('minus').disabled = state.days <= 1;
-    $('plus').disabled = state.days >= MAX_DAYS;
-  }
-  $('minus').onclick = () => { state.days = Math.max(1, state.days - 1); renderCount(); };
-  $('plus').onclick = () => { state.days = Math.min(MAX_DAYS, state.days + 1); renderCount(); };
-  $('start').onclick = () => {
-    // 기존 입력은 유지하고 길이만 맞춤
-    const prev = state.entries;
-    state.entries = Array.from({ length: state.days }, (_, i) =>
-      prev[i] || { mode: 'time', tin: prev[i - 1]?.tin || '09:00', tout: prev[i - 1]?.tout || '18:00' });
-    state.cur = 0;
-    $('progressWrap').style.display = '';
+  function openDay() {
+    const e = entry(), n = S.cur + 1;
+    $('dayEyebrow').textContent = `${n}일차 · 총 ${S.days}일`;
+    $('tin').value = e.tin || '09:00';
+    $('tout').value = e.tout || '18:00';
+    show('day');
     renderDay();
-    show('s-day');
-  };
-
-  // ---------- screen 2 ----------
-  const segBtns = [...document.querySelectorAll('#seg button')];
-  const modes = ['time', 'full', 'half'];
-
+  }
   function renderDay() {
-    const e = state.entries[state.cur];
-    const n = state.cur + 1;
-    header(`${n}일차 / ${state.days}일`, `${n}일차 근무`, '출퇴근 시간을 입력하거나, 그냥 풀타임·하프타임을 골라 넘어가세요.');
-    $('progress').style.width = `${(state.cur / state.days) * 100}%`;
-
-    const idx = modes.indexOf(e.mode);
-    segBtns.forEach((b, i) => b.classList.toggle('on', i === idx));
-    $('thumb').style.transform = `translateX(${idx * 100}%)`;
-
-    $('timeBox').style.display = e.mode === 'time' ? '' : 'none';
-    $('presetBox').style.display = e.mode === 'time' ? 'none' : '';
-    if (e.mode === 'full') $('presetBox').innerHTML = '<b>풀타임 RM 450</b><br>OT 없이 넘어갑니다. 통계에는 10시간으로 계산돼요.';
-    if (e.mode === 'half') $('presetBox').innerHTML = '<b>하프타임 RM 225</b><br>통계에는 5시간으로 계산돼요.';
-
-    $('tin').value = e.tin;
-    $('tout').value = e.tout;
-    $('back').textContent = state.cur === 0 ? '일수' : '이전';
-    $('next').textContent = n === state.days ? '결과 보기' : '다음';
-    updateDayPay();
+    const e = entry(), n = S.cur + 1;
+    setBar(S.cur / S.days);
+    document.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', o.dataset.mode === e.mode));
+    $('preview').style.opacity = e.mode === 'time' ? 1 : .45;
+    const r = calc({ mode: 'time', tin: $('tin').value, tout: $('tout').value });
+    if (!r) {
+      $('pvV').textContent = '—'; $('pvD').textContent = '시간을 모두 넣어주세요';
+      $('cta').disabled = e.mode === 'time';
+    } else {
+      $('pvV').textContent = rm(r.base + r.ot);
+      const night = toMin($('tout').value) <= toMin($('tin').value) ? ' · 다음 날 퇴근' : '';
+      $('pvD').textContent = `${hm(r.mins)} 일했어요 · ${r.kind}${night}` + (r.otMin ? `\nOT ${hm(r.otMin)}만큼 RM ${r.ot} 더 받아요` : '');
+      $('pvD').style.whiteSpace = 'pre-line';
+      $('cta').disabled = false;
+    }
+    $('cta').textContent = S.fromResult ? '수정 완료' : (n === S.days ? '결과 보기' : '다음');
   }
-
-  function updateDayPay() {
-    const e = state.entries[state.cur];
-    const r = calc(e);
-    if (!r) { $('dayPay').textContent = '—'; $('dayDetail').textContent = '시간을 입력해 주세요'; $('next').disabled = true; return; }
-    $('next').disabled = false;
-    $('dayPay').textContent = rm(r.base + r.ot);
-    if (e.mode !== 'time') { $('dayDetail').textContent = r.kind; return; }
-    const overnight = toMin(e.tout) <= toMin(e.tin) ? ' · 자정 넘김' : '';
-    $('dayDetail').innerHTML = `${hm(r.mins)} 근무 · ${r.kind}${overnight}` +
-      (r.otMin ? ` · <span class="ot">OT ${hm(r.otMin)} = ${rm(r.ot)}</span>` : '');
+  function onTime() {
+    const e = entry();
+    e.mode = 'time'; e.tin = $('tin').value; e.tout = $('tout').value;
+    renderDay();
   }
-
-  segBtns.forEach(b => b.onclick = () => { state.entries[state.cur].mode = b.dataset.mode; renderDay(); });
-  $('tin').oninput = ev => { state.entries[state.cur].tin = ev.target.value; updateDayPay(); };
-  $('tout').oninput = ev => { state.entries[state.cur].tout = ev.target.value; updateDayPay(); };
-
-  $('back').onclick = () => {
-    if (state.cur === 0) { goDays(); return; }
-    state.cur--; renderDay();
-  };
-  $('next').onclick = () => {
-    if (state.cur < state.days - 1) { state.cur++; renderDay(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-    else renderResult();
-  };
-  document.addEventListener('keydown', ev => {
-    if (ev.key === 'Enter' && $('s-day').classList.contains('active') && !$('next').disabled) $('next').click();
+  $('tin').addEventListener('input', onTime);
+  $('tout').addEventListener('input', onTime);
+  // 하나만 고르는 선택은 누르면 바로 다음으로 (CTA 없이)
+  document.querySelectorAll('.opt').forEach(o => o.onclick = () => {
+    const e = entry(); e.mode = o.dataset.mode;
+    renderDay();
+    setTimeout(nextDay, 220);
   });
-
-  function goDays() {
-    header('통역 OT 계산기', '며칠 일하셨나요?', '근무한 날 수를 선택하면 하루씩 출퇴근 시간을 물어볼게요.');
-    $('progressWrap').style.display = 'none';
-    renderCount();
-    show('s-days');
+  function nextDay() {
+    const e = entry();
+    if (e.mode === 'time') { e.tin = $('tin').value; e.tout = $('tout').value; if (!calc(e)) return; }
+    if (S.fromResult) { S.fromResult = false; openResult(); return; }
+    if (S.cur < S.days - 1) { S.cur++; openDay(); } else openResult();
   }
 
-  // ---------- screen 3 ----------
-  let summaryText = '';
-  function renderResult() {
-    $('progress').style.width = '100%';
-    const rs = state.entries.map(calc);
-    const base = rs.reduce((a, r) => a + r.base, 0);
-    const ot = rs.reduce((a, r) => a + r.ot, 0);
-    const otMin = rs.reduce((a, r) => a + r.otMin, 0);
-    const mins = rs.reduce((a, r) => a + r.mins, 0);
-    const fullN = rs.filter(r => r.base === RATE_FULL).length;
-    const halfN = rs.length - fullN;
+  // ---------- 3. 결과 ----------
+  let summary = '';
+  function countUp(el, to) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = rm(to); return; }
+    const t0 = performance.now(), D = 700;
+    const step = t => { const k = Math.min(1, (t - t0) / D), v = Math.round(to * (1 - Math.pow(1 - k, 3))); el.textContent = rm(v); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  function openResult() {
+    const rs = S.entries.map(calc);
+    const sum = f => rs.reduce((a, r) => a + f(r), 0);
+    const base = sum(r => r.base), ot = sum(r => r.ot), otMin = sum(r => r.otMin), mins = sum(r => r.mins);
+    const fullN = rs.filter(r => r.base === RATE_FULL).length, halfN = rs.length - fullN;
+    const estF = S.entries.filter(e => e.mode === 'full').length, estH = S.entries.filter(e => e.mode === 'half').length;
     const otDays = rs.filter(r => r.otMin).length;
-    const estFull = state.entries.filter(e => e.mode === 'full').length;
-    const estHalf = state.entries.filter(e => e.mode === 'half').length;
 
-    header('결과', '정산 결과', `${state.days}일 근무 기준으로 계산했어요.`);
-    $('total').innerHTML = `<small>RM</small>${(base + ot).toLocaleString('en-MY')}`;
+    show('result');
+    setBar(1);
+    $('resEyebrow').textContent = `${S.days}일 동안 받을 금액`;
+    countUp($('total'), base + ot);
     $('basePay').textContent = rm(base);
     $('otPay').textContent = rm(ot);
+    $('hours').textContent = hm(mins);
+    const est = [estF && `풀타임 ${estF}일은 10시간`, estH && `하프 ${estH}일은 5시간`].filter(Boolean);
+    $('hoursNote').textContent = est.length ? `${est.join(', ')}으로 계산` : '';
+    $('otHours').textContent = otMin ? hm(otMin) : '없어요';
+    $('otNote').textContent = otDays ? `${otDays}일 동안` : '';
+    $('mix').textContent = `풀타임 ${fullN}일 · 하프 ${halfN}일`;
 
-    $('totalHours').textContent = hm(mins);
-    const estParts = [];
-    if (estFull) estParts.push(`풀타임 ${estFull}일 ×10h`);
-    if (estHalf) estParts.push(`하프 ${estHalf}일 ×5h`);
-    $('hoursNote').textContent = estParts.length ? `* 추정 포함: ${estParts.join(', ')}` : '입력 시간 기준';
-    $('otHours').textContent = hm(otMin);
-    $('otNote').textContent = otDays ? `${otDays}일 발생 · 1분 = RM 1` : 'OT 없음';
-    $('dayCount').textContent = `${state.days}일`;
-    $('dayMix').textContent = `풀타임 ${fullN} · 하프 ${halfN}`;
-    $('avgPay').textContent = rm(Math.round((base + ot) / state.days));
-    $('avgHours').textContent = `평균 ${hm(Math.round(mins / state.days))} 근무`;
-
-    $('list').innerHTML = state.entries.map((e, i) => {
+    const chev = '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    $('list').innerHTML = S.entries.map((e, i) => {
       const r = rs[i];
-      const sub = e.mode === 'time'
-        ? `${e.tin} – ${e.tout} · ${hm(r.mins)}`
-        : `${hm(r.mins)}<span class="tag est">추정</span>`;
-      return `<div class="row" data-i="${i}">
-        <div class="l"><div class="t">${i + 1}일차<span class="tag">${r.kind}</span></div><div class="s">${sub}</div></div>
-        <div class="r"><div class="p">${rm(r.base + r.ot)}</div>${r.otMin ? `<div class="s ot">+OT ${hm(r.otMin)}</div>` : ''}</div>
-      </div>`;
+      const s = e.mode === 'time' ? `${e.tin} – ${e.tout} · ${hm(r.mins)}` : `${r.kind}<span class="est">${hm(r.mins)}로 계산</span>`;
+      return `<button class="day" data-i="${i}" aria-label="${i + 1}일차 수정하기">
+        <span class="badge">${i + 1}</span>
+        <span class="mid"><div class="t">${i + 1}일차</div><div class="s num">${s}</div></span>
+        <span class="p num">${rm(r.base + r.ot)}${r.otMin ? `<div class="s">OT ${hm(r.otMin)}</div>` : ''}</span>${chev}
+      </button>`;
     }).join('');
-    document.querySelectorAll('#list .row').forEach(row => row.onclick = () => {
-      state.cur = +row.dataset.i; renderDay(); show('s-day');
-    });
+    $('foot').textContent = est.length
+      ? '시간 없이 풀타임·하프타임만 고른 날은 일한 시간을 10시간·5시간으로 넣었어요. 금액은 그대로예요. 날짜를 누르면 고칠 수 있어요.'
+      : '날짜를 누르면 고칠 수 있어요.';
 
-    $('footnote').textContent = (estFull || estHalf)
-      ? '* 풀타임·하프타임만 선택한 날은 실제 시간이 없어서 통계에 풀타임 10시간, 하프타임 5시간으로 넣었어요. 금액에는 영향 없음. 각 날을 누르면 수정할 수 있어요.'
-      : '각 날을 누르면 수정할 수 있어요.';
-
-    summaryText = [
-      `통역 정산 (${state.days}일)`,
-      ...state.entries.map((e, i) => {
+    summary = [
+      `통역 정산 (${S.days}일)`,
+      ...S.entries.map((e, i) => {
         const r = rs[i];
-        const t = e.mode === 'time' ? `${e.tin}-${e.tout} (${hm(r.mins)})` : r.kind;
-        return `${i + 1}일차: ${t} → ${rm(r.base + r.ot)}${r.otMin ? ` (OT ${hm(r.otMin)})` : ''}`;
+        const t = e.mode === 'time' ? `${e.tin}-${e.tout} (${hm(r.mins)})` : `${r.kind} (${hm(r.mins)}로 계산)`;
+        return `${i + 1}일차  ${t}  ${rm(r.base + r.ot)}${r.otMin ? ` · OT ${hm(r.otMin)}` : ''}`;
       }),
-      `기본 ${rm(base)} + OT ${rm(ot)} = 총 ${rm(base + ot)}`,
-      `총 근무 ${hm(mins)}${estParts.length ? ' (추정 포함)' : ''} · OT ${hm(otMin)}`,
+      '',
+      `기본 ${rm(base)} + OT ${rm(ot)}`,
+      `총 ${rm(base + ot)}`,
+      `일한 시간 ${hm(mins)} · OT ${hm(otMin)}`,
     ].join('\n');
 
-    show('s-result');
+    $('cta').textContent = '처음부터 다시 하기';
+    $('cta').disabled = false;
   }
-
-  $('copy').onclick = async () => {
-    try { await navigator.clipboard.writeText(summaryText); $('copy').textContent = '복사됨 ✓'; }
-    catch { $('copy').textContent = '실패'; }
-    setTimeout(() => $('copy').textContent = '복사', 1500);
+  $('list').onclick = ev => {
+    const b = ev.target.closest('.day'); if (!b) return;
+    S.cur = +b.dataset.i; S.fromResult = true; openDay();
   };
-  $('restart').onclick = () => { state.entries = []; state.days = 5; goDays(); };
+  $('sub').onclick = async () => {
+    try { await navigator.clipboard.writeText(summary); toast('내역을 복사했어요'); }
+    catch { toast('복사하지 못했어요. 다시 눌러주세요'); }
+  };
 
-  renderCount();
+  // ---------- 네비게이션 ----------
+  function reset() { S.entries = []; S.days = 5; show('days'); renderDays(); }
+  $('reset').onclick = reset;
+  $('cta').onclick = () => {
+    if (S.step === 'days') startDays();
+    else if (S.step === 'day') nextDay();
+    else reset();
+  };
+  $('back').onclick = () => {
+    if (S.step === 'result') { S.cur = S.days - 1; openDay(); }
+    else if (S.step === 'day') {
+      if (S.fromResult) { S.fromResult = false; openResult(); }
+      else if (S.cur > 0) { S.cur--; openDay(); }
+      else { show('days'); renderDays(); }
+    }
+  };
+  document.addEventListener('keydown', ev => {
+    if (ev.key === 'Enter' && !$('cta').disabled && S.step !== 'result') $('cta').click();
+  });
+
+  renderDays();
 })();
 </script>
 </body>
