@@ -198,7 +198,7 @@
       <div class="rows">
         <div class="row"><div class="k">기본 일당</div><div class="v num" id="basePay"></div></div>
         <div class="row"><div class="k">OT 수당</div><div class="v num" id="otPay"></div></div>
-        <div class="row"><div class="k">일한 시간</div><div class="v num"><div id="hours"></div><div class="n" id="hoursNote"></div></div></div>
+        <div class="row"><div class="k">일한 시간</div><div class="v num" id="hours"></div></div>
         <div class="row"><div class="k">OT 시간</div><div class="v num" id="otHours"></div></div>
       </div>
       <div class="sep"></div>
@@ -340,7 +340,6 @@
     const rs = S.entries.map(calc);
     const sum = f => rs.reduce((a, r) => a + f(r), 0);
     const base = sum(r => r.base), ot = sum(r => r.ot), otMin = sum(r => r.otMin), mins = sum(r => r.mins);
-    const estF = S.entries.filter(e => e.mode === 'full').length, estH = S.entries.filter(e => e.mode === 'half').length;
 
     show('result');
     setBar(1);
@@ -349,8 +348,6 @@
     $('basePay').textContent = rm(base);
     $('otPay').textContent = rm(ot);
     $('hours').textContent = hm(mins);
-    const est = estF + estH;
-    $('hoursNote').textContent = est ? '풀타임 10시간, 하프 5시간으로 계산' : '';
     $('otHours').textContent = otMin ? hm(otMin) : '없음';
 
     const chev = '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
