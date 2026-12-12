@@ -72,6 +72,7 @@
   @media (prefers-reduced-motion: reduce) { .screen.active > * { animation: none; } }
 
   .eyebrow { font-size: 17px; color: var(--sub); font-weight: 500; }
+  .title .em { font-size: 34px; }
   .title { font-size: 26px; line-height: 1.38; font-weight: 700; letter-spacing: -0.02em; margin-top: 8px; white-space: pre-line; }
   .title .em { color: var(--blue); }
 
@@ -100,19 +101,17 @@
   .field input:focus { border-color: var(--blue); }
   .preview { margin-top: 20px; padding: 20px; border-radius: var(--r); background: var(--fill); }
   .preview .k { font-size: 15px; color: var(--sub); }
-  .preview .v { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin-top: 4px; }
+  .preview .v { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+  .preview .ot { color: var(--blue); }
   .preview .d { font-size: 14px; color: var(--sub); margin-top: 6px; line-height: 1.5; }
 
-  .divider { display: flex; align-items: center; gap: 12px; margin: 36px 0 14px; color: var(--sub); font-size: 14px; }
+  .divider { display: flex; align-items: center; gap: 12px; margin: 32px 0 16px; color: var(--sub); font-size: 14px; }
   .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 
-  .opt { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: none; background: none; color: var(--text); font: inherit; text-align: left; padding: 16px 4px; cursor: pointer; border-radius: 12px; }
-  .opt:active { background: var(--fill); }
-  .opt .t { font-size: 17px; font-weight: 600; }
-  .opt .s { font-size: 14px; color: var(--sub); margin-top: 3px; }
-  .opt .right { display: flex; align-items: center; gap: 8px; color: var(--sub); font-size: 16px; font-weight: 500; flex-shrink: 0; }
-  .opt .check { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--line); color: var(--bg); }
-  .opt.on .check { background: var(--blue); color: #fff; }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .opt { height: 56px; border: 2px solid transparent; border-radius: var(--r); background: var(--fill); color: var(--text); font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; transition: transform .12s, border-color .2s, color .2s; }
+  .opt:active { transform: scale(.97); }
+  .opt.on { border-color: var(--blue); color: var(--blue); }
 
   /* 결과 */
   .rows { margin-top: 36px; }
@@ -129,6 +128,7 @@
   .day .s { font-size: 14px; color: var(--sub); margin-top: 3px; }
   .day .p { font-size: 16px; font-weight: 600; text-align: right; white-space: nowrap; }
   .day .p .s { text-align: right; }
+  .day .p .ot { color: var(--blue); }
   .day .chev { color: var(--weak); flex-shrink: 0; }
   .est { display: inline-block; font-size: 12px; color: var(--sub); background: var(--fill); padding: 1px 6px; border-radius: 6px; margin-left: 4px; vertical-align: 1px; }
   .foot { font-size: 13px; color: var(--sub); line-height: 1.6; margin-top: 16px; }
@@ -155,70 +155,55 @@
     <button class="icon-btn" id="back" aria-label="뒤로" hidden>
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
-    <button class="nav-text" id="reset" hidden>처음으로</button>
   </div>
   <div class="bar"><div id="bar"></div></div>
 
   <main>
     <!-- 1. 일수 -->
     <section class="screen active" id="s-days">
-      <p class="eyebrow">통역 OT 계산</p>
       <h1 class="title">며칠 일하셨나요?</h1>
       <div class="stepper">
         <button id="minus" aria-label="하루 빼기">−</button>
         <div class="val num" id="count" aria-live="polite">5<small>일</small></div>
         <button id="plus" aria-label="하루 더하기">+</button>
       </div>
-      <div class="chips" id="quick"></div>
-      <p class="rule">5시간 이하는 하프타임 RM 225, 10시간까지는 풀타임 RM 450이에요.<br>10시간을 넘기면 1분마다 RM 1씩 더 받아요.</p>
     </section>
 
     <!-- 2. 하루씩 -->
     <section class="screen" id="s-day">
       <p class="eyebrow" id="dayEyebrow">1일차</p>
-      <h1 class="title">출근하고 퇴근한
-시간을 알려주세요</h1>
+      <h1 class="title">몇 시에 출근하고
+퇴근했나요?</h1>
       <div>
         <div class="times">
           <div class="field"><label for="tin">출근</label><input type="time" id="tin"></div>
           <div class="field"><label for="tout">퇴근</label><input type="time" id="tout"></div>
         </div>
         <div class="preview" id="preview">
-          <div class="k" id="pvK">이날 받는 금액</div>
           <div class="v num" id="pvV">RM 450</div>
           <div class="d" id="pvD"></div>
         </div>
       </div>
-      <div class="divider">시간 기록이 없다면</div>
-      <div>
-        <button class="opt" data-mode="full">
-          <div><div class="t">풀타임이었어요</div><div class="s">OT 없이 넘어가요</div></div>
-          <div class="right num">RM 450 <span class="check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
-        </button>
-        <button class="opt" data-mode="half">
-          <div><div class="t">하프타임이었어요</div><div class="s">5시간 이하로 일한 날</div></div>
-          <div class="right num">RM 225 <span class="check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
-        </button>
+      <div class="divider">또는</div>
+      <div class="opts">
+        <button class="opt" data-mode="full">풀타임</button>
+        <button class="opt" data-mode="half">하프타임</button>
       </div>
     </section>
 
     <!-- 3. 결과 -->
     <section class="screen" id="s-result">
       <p class="eyebrow" id="resEyebrow">5일 동안 받을 금액</p>
-      <h1 class="title">총 <span class="em num" id="total">RM 0</span>
-받을 수 있어요</h1>
+      <h1 class="title"><span class="em num" id="total">RM 0</span></h1>
       <div class="rows">
         <div class="row"><div class="k">기본 일당</div><div class="v num" id="basePay"></div></div>
         <div class="row"><div class="k">OT 수당</div><div class="v num" id="otPay"></div></div>
-        <div class="row"><div class="k">총 일한 시간</div><div class="v num"><div id="hours"></div><div class="n" id="hoursNote"></div></div></div>
-        <div class="row"><div class="k">총 OT 시간</div><div class="v num"><div id="otHours"></div><div class="n" id="otNote"></div></div></div>
-        <div class="row"><div class="k">근무한 날</div><div class="v num" id="mix"></div></div>
+        <div class="row"><div class="k">일한 시간</div><div class="v num"><div id="hours"></div><div class="n" id="hoursNote"></div></div></div>
+        <div class="row"><div class="k">OT 시간</div><div class="v num" id="otHours"></div></div>
       </div>
       <div class="sep"></div>
       <div>
-        <h2 class="h2">날짜별로 보기</h2>
         <div id="list"></div>
-        <p class="foot" id="foot"></p>
       </div>
     </section>
   </main>
@@ -227,7 +212,7 @@
 <div class="cta-wrap">
   <div class="cta-inner">
     <button class="cta" id="cta">다음</button>
-    <button class="sub-btn" id="sub" hidden>내역 복사하기</button>
+    <button class="sub-btn" id="sub" hidden>내역 복사</button>
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -264,7 +249,6 @@
     S.step = step;
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 's-' + step));
     $('back').hidden = step === 'days';
-    $('reset').hidden = step !== 'result';
     $('sub').hidden = step !== 'result';
     window.scrollTo(0, 0);
   }
@@ -273,20 +257,16 @@
   function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2500); }
 
   // ---------- 1. 일수 ----------
-  const QUICK = [1, 3, 5, 7, 10, 14];
-  $('quick').innerHTML = QUICK.map(n => `<button class="chip" data-n="${n}">${n}일</button>`).join('');
   function renderDays() {
     $('count').innerHTML = `${S.days}<small>일</small>`;
     $('minus').disabled = S.days <= 1;
     $('plus').disabled = S.days >= MAX_DAYS;
-    document.querySelectorAll('#quick .chip').forEach(c => c.classList.toggle('on', +c.dataset.n === S.days));
     $('cta').textContent = '다음';
     $('cta').disabled = false;
     setBar(0);
   }
   $('minus').onclick = () => { S.days = Math.max(1, S.days - 1); renderDays(); };
   $('plus').onclick = () => { S.days = Math.min(MAX_DAYS, S.days + 1); renderDays(); };
-  $('quick').onclick = e => { const c = e.target.closest('.chip'); if (c) { S.days = +c.dataset.n; renderDays(); } };
 
   function startDays() {
     const prev = S.entries;
@@ -306,7 +286,7 @@
   }
   function openDay() {
     const e = entry(), n = S.cur + 1;
-    $('dayEyebrow').textContent = `${n}일차 · 총 ${S.days}일`;
+    $('dayEyebrow').textContent = `${n}일차`;
     $('tin').value = e.tin || '09:00';
     $('tout').value = e.tout || '18:00';
     show('day');
@@ -319,13 +299,11 @@
     $('preview').style.opacity = e.mode === 'time' ? 1 : .45;
     const r = calc({ mode: 'time', tin: $('tin').value, tout: $('tout').value });
     if (!r) {
-      $('pvV').textContent = '—'; $('pvD').textContent = '시간을 모두 넣어주세요';
+      $('pvV').textContent = '—'; $('pvD').textContent = '';
       $('cta').disabled = e.mode === 'time';
     } else {
       $('pvV').textContent = rm(r.base + r.ot);
-      const night = toMin($('tout').value) <= toMin($('tin').value) ? ' · 다음 날 퇴근' : '';
-      $('pvD').textContent = `${hm(r.mins)} 일했어요 · ${r.kind}${night}` + (r.otMin ? `\nOT ${hm(r.otMin)}만큼 RM ${r.ot} 더 받아요` : '');
-      $('pvD').style.whiteSpace = 'pre-line';
+      $('pvD').innerHTML = `${hm(r.mins)}` + (r.otMin ? `<br><span class="ot">OT ${hm(r.otMin)}</span>` : '');
       $('cta').disabled = false;
     }
     $('cta').textContent = S.fromResult ? '수정 완료' : (n === S.days ? '결과 보기' : '다음');
@@ -362,9 +340,7 @@
     const rs = S.entries.map(calc);
     const sum = f => rs.reduce((a, r) => a + f(r), 0);
     const base = sum(r => r.base), ot = sum(r => r.ot), otMin = sum(r => r.otMin), mins = sum(r => r.mins);
-    const fullN = rs.filter(r => r.base === RATE_FULL).length, halfN = rs.length - fullN;
     const estF = S.entries.filter(e => e.mode === 'full').length, estH = S.entries.filter(e => e.mode === 'half').length;
-    const otDays = rs.filter(r => r.otMin).length;
 
     show('result');
     setBar(1);
@@ -373,40 +349,34 @@
     $('basePay').textContent = rm(base);
     $('otPay').textContent = rm(ot);
     $('hours').textContent = hm(mins);
-    const est = [estF && `풀타임 ${estF}일은 10시간`, estH && `하프 ${estH}일은 5시간`].filter(Boolean);
-    $('hoursNote').textContent = est.length ? `${est.join(', ')}으로 계산` : '';
-    $('otHours').textContent = otMin ? hm(otMin) : '없어요';
-    $('otNote').textContent = otDays ? `${otDays}일 동안` : '';
-    $('mix').textContent = `풀타임 ${fullN}일 · 하프 ${halfN}일`;
+    const est = estF + estH;
+    $('hoursNote').textContent = est ? '풀타임 10시간, 하프 5시간으로 계산' : '';
+    $('otHours').textContent = otMin ? hm(otMin) : '없음';
 
     const chev = '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     $('list').innerHTML = S.entries.map((e, i) => {
       const r = rs[i];
-      const s = e.mode === 'time' ? `${e.tin} – ${e.tout} · ${hm(r.mins)}` : `${r.kind}<span class="est">${hm(r.mins)}로 계산</span>`;
+      const s = e.mode === 'time' ? `${e.tin} – ${e.tout}` : r.kind;
       return `<button class="day" data-i="${i}" aria-label="${i + 1}일차 수정하기">
-        <span class="badge">${i + 1}</span>
         <span class="mid"><div class="t">${i + 1}일차</div><div class="s num">${s}</div></span>
-        <span class="p num">${rm(r.base + r.ot)}${r.otMin ? `<div class="s">OT ${hm(r.otMin)}</div>` : ''}</span>${chev}
+        <span class="p num">${rm(r.base + r.ot)}${r.otMin ? `<div class="s ot">OT ${hm(r.otMin)}</div>` : ''}</span>${chev}
       </button>`;
     }).join('');
-    $('foot').textContent = est.length
-      ? '시간 없이 풀타임·하프타임만 고른 날은 일한 시간을 10시간·5시간으로 넣었어요. 금액은 그대로예요. 날짜를 누르면 고칠 수 있어요.'
-      : '날짜를 누르면 고칠 수 있어요.';
 
     summary = [
       `통역 정산 (${S.days}일)`,
       ...S.entries.map((e, i) => {
         const r = rs[i];
-        const t = e.mode === 'time' ? `${e.tin}-${e.tout} (${hm(r.mins)})` : `${r.kind} (${hm(r.mins)}로 계산)`;
-        return `${i + 1}일차  ${t}  ${rm(r.base + r.ot)}${r.otMin ? ` · OT ${hm(r.otMin)}` : ''}`;
+        const t = e.mode === 'time' ? `${e.tin}-${e.tout}` : r.kind;
+        return `${i + 1}일차  ${t}  ${rm(r.base + r.ot)}${r.otMin ? ` (OT ${hm(r.otMin)})` : ''}`;
       }),
       '',
       `기본 ${rm(base)} + OT ${rm(ot)}`,
       `총 ${rm(base + ot)}`,
-      `일한 시간 ${hm(mins)} · OT ${hm(otMin)}`,
+      `일한 시간 ${hm(mins)}, OT ${hm(otMin)}`,
     ].join('\n');
 
-    $('cta').textContent = '처음부터 다시 하기';
+    $('cta').textContent = '다시 계산하기';
     $('cta').disabled = false;
   }
   $('list').onclick = ev => {
@@ -420,7 +390,6 @@
 
   // ---------- 네비게이션 ----------
   function reset() { S.entries = []; S.days = 5; show('days'); renderDays(); }
-  $('reset').onclick = reset;
   $('cta').onclick = () => {
     if (S.step === 'days') startDays();
     else if (S.step === 'day') nextDay();
