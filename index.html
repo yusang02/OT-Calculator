@@ -85,6 +85,10 @@
   .stepper .val { font-size: 40px; font-weight: 700; letter-spacing: -0.03em; }
   .stepper .val small { font-size: 22px; font-weight: 600; margin-left: 2px; }
   .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .label { font-size: 15px; color: var(--sub); font-weight: 500; margin-top: 40px; }
+  .dows { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 12px; }
+  .dows .chip { padding: 0; height: 44px; border-radius: 12px; border: 2px solid transparent; }
+  .dows .chip.on { border-color: var(--blue); background: var(--blue-weak); }
   .chip { border: none; background: var(--fill); color: var(--text); font: inherit; font-size: 15px; font-weight: 500; padding: 9px 16px; border-radius: 999px; cursor: pointer; }
   .chip.on { background: var(--blue-weak); color: var(--blue); font-weight: 600; }
   .rule { margin-top: 40px; font-size: 14px; color: var(--sub); line-height: 1.7; }
@@ -100,6 +104,9 @@
     color-scheme: light dark;
   }
   .field input:focus { border-color: var(--blue); }
+  .field input::placeholder { color: var(--weak); }
+  .field input.bad { border-color: #f04452; }
+  .preview[hidden] { display: none; }
   .preview { margin-top: 20px; padding: 20px; border-radius: var(--r); background: var(--fill); }
   .preview .k { font-size: 15px; color: var(--sub); }
   .preview .v { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
@@ -126,6 +133,7 @@
   .day .badge { width: 40px; height: 40px; border-radius: 50%; background: var(--fill); display: grid; place-items: center; font-size: 14px; font-weight: 700; color: var(--sub); flex-shrink: 0; }
   .day .mid { flex: 1; min-width: 0; }
   .day .t { font-size: 16px; font-weight: 600; }
+  .day .t .dw { color: var(--sub); font-weight: 500; margin-left: 2px; }
   .day .s { font-size: 14px; color: var(--sub); margin-top: 3px; }
   .day .p { font-size: 16px; font-weight: 600; text-align: right; white-space: nowrap; }
   .day .p .s { text-align: right; }
@@ -168,6 +176,8 @@
         <div class="val num" id="count" aria-live="polite">5<small>일</small></div>
         <button id="plus" aria-label="하루 더하기">+</button>
       </div>
+      <p class="label">시작 요일</p>
+      <div class="chips dows" id="dows"></div>
     </section>
 
     <!-- 2. 하루씩 -->
@@ -177,10 +187,10 @@
 퇴근했나요?</h1>
       <div>
         <div class="times">
-          <div class="field"><label for="tin">출근</label><input type="time" id="tin"></div>
-          <div class="field"><label for="tout">퇴근</label><input type="time" id="tout"></div>
+          <div class="field"><label for="tin">출근</label><input type="text" id="tin" inputmode="numeric" placeholder="00:00" maxlength="5" autocomplete="off"></div>
+          <div class="field"><label for="tout">퇴근</label><input type="text" id="tout" inputmode="numeric" placeholder="00:00" maxlength="5" autocomplete="off"></div>
         </div>
-        <div class="preview" id="preview">
+        <div class="preview" id="preview" hidden>
           <div class="v num" id="pvV">RM 450</div>
           <div class="d" id="pvD"></div>
         </div>
@@ -201,6 +211,7 @@
         <div class="row"><div class="k">기본 일당</div><div class="v num" id="basePay"></div></div>
         <div class="row"><div class="k">OT 수당</div><div class="v num" id="otPay"></div></div>
         <div class="row"><div class="k">일한 시간</div><div class="v num" id="hours"></div></div>
+        <div class="row"><div class="k">하루 평균</div><div class="v num" id="avgHours"></div></div>
         <div class="row"><div class="k">OT 시간</div><div class="v num" id="otHours"></div></div>
       </div>
       <div class="sep"></div>
@@ -227,11 +238,14 @@
   const MAX_DAYS = 31;
 
   const $ = id => document.getElementById(id);
-  const S = { step: 'days', days: 5, cur: 0, entries: [], fromResult: false };
+  const S = { step: 'days', days: 5, cur: 0, entries: [], fromResult: false, dow: null };
+  const DOW = ['월', '화', '수', '목', '금', '토', '일'];
+  const dowOf = i => S.dow == null ? '' : DOW[(S.dow + i) % 7];
 
   // ---------- 계산 ----------
   const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
-  const dur = (a, b) => { if (!a || !b) return null; let d = toMin(b) - toMin(a); if (d <= 0) d += 1440; return d; };
+  const valid = t => /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+  const dur = (a, b) => { if (!valid(a) || !valid(b)) return null; let d = toMin(b) - toMin(a); if (d <= 0) d += 1440; return d; };
   function calc(e) {
     if (e.mode === 'full') return { mins: EST.full, est: true, base: RATE_FULL, ot: 0, otMin: 0, kind: '풀타임' };
     if (e.mode === 'half') return { mins: EST.half, est: true, base: RATE_HALF, ot: 0, otMin: 0, kind: '하프타임' };
@@ -259,7 +273,10 @@
   function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2500); }
 
   // ---------- 1. 일수 ----------
+  $('dows').innerHTML = DOW.map((d, i) => `<button class="chip" data-i="${i}">${d}</button>`).join('');
+  $('dows').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; const i = +c.dataset.i; S.dow = S.dow === i ? null : i; renderDays(); };
   function renderDays() {
+    document.querySelectorAll('#dows .chip').forEach(c => c.classList.toggle('on', +c.dataset.i === S.dow));
     $('count').innerHTML = `${S.days}<small>일</small>`;
     $('minus').disabled = S.days <= 1;
     $('plus').disabled = S.days >= MAX_DAYS;
@@ -279,18 +296,14 @@
 
   // ---------- 2. 하루씩 ----------
   function entry() {
-    if (!S.entries[S.cur]) {
-      // 전날 입력한 시간을 미리 채워 둔다
-      const p = S.entries.slice(0, S.cur).reverse().find(e => e && e.tin);
-      S.entries[S.cur] = { mode: 'time', tin: p ? p.tin : '09:00', tout: p ? p.tout : '18:00' };
-    }
+    if (!S.entries[S.cur]) S.entries[S.cur] = { mode: null, tin: '', tout: '' };
     return S.entries[S.cur];
   }
   function openDay() {
     const e = entry(), n = S.cur + 1;
-    $('dayEyebrow').textContent = `${n}일차`;
-    $('tin').value = e.tin || '09:00';
-    $('tout').value = e.tout || '18:00';
+    $('dayEyebrow').textContent = `${n}일차` + (dowOf(S.cur) ? ` ${dowOf(S.cur)}요일` : '');
+    $('tin').value = e.tin || '';
+    $('tout').value = e.tout || '';
     show('day');
     renderDay();
   }
@@ -298,34 +311,44 @@
     const e = entry(), n = S.cur + 1;
     setBar(S.cur / S.days);
     document.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', o.dataset.mode === e.mode));
-    $('preview').style.opacity = e.mode === 'time' ? 1 : .45;
-    const r = calc({ mode: 'time', tin: $('tin').value, tout: $('tout').value });
-    if (!r) {
-      $('pvV').textContent = '—'; $('pvD').textContent = '';
-      $('cta').disabled = e.mode === 'time';
-    } else {
+    const r = e.mode === 'time' ? calc(e) : null;
+    $('preview').hidden = !r;
+    if (r) {
       $('pvV').textContent = rm(r.base + r.ot);
       $('pvD').innerHTML = `${hm(r.mins)}` + (r.otMin ? `<br><span class="ot">OT ${hm(r.otMin)}</span>` : '');
-      $('cta').disabled = false;
     }
+    ['tin', 'tout'].forEach(id => { const v = $(id).value; $(id).classList.toggle('bad', v.length === 5 && !valid(v)); });
+    $('cta').disabled = !(r || e.mode === 'full' || e.mode === 'half');
     $('cta').textContent = S.fromResult ? '수정 완료' : (n === S.days ? '결과 보기' : '다음');
   }
-  function onTime() {
+  // 숫자만 쳐도 HH:MM으로 맞춘다. 시의 첫 자리가 3~9면 앞에 0을 붙인다 (9 → 09)
+  function fmt(v) {
+    let d = v.replace(/\D/g, '');
+    if (/^[3-9]/.test(d)) d = '0' + d;
+    d = d.slice(0, 4);
+    return d.length > 2 ? d.slice(0, 2) + ':' + d.slice(2) : d;
+  }
+  function onTime(ev) {
+    const el = ev.target, del = ev.inputType && ev.inputType.startsWith('delete');
+    if (!del) el.value = fmt(el.value);
     const e = entry();
-    e.mode = 'time'; e.tin = $('tin').value; e.tout = $('tout').value;
+    e.tin = $('tin').value; e.tout = $('tout').value;
+    e.mode = (e.tin || e.tout) ? 'time' : null;
+    if (el.id === 'tin' && !del && valid(el.value)) $('tout').focus();
     renderDay();
   }
   $('tin').addEventListener('input', onTime);
   $('tout').addEventListener('input', onTime);
-  // 하나만 고르는 선택은 누르면 바로 다음으로 (CTA 없이)
+  // 풀타임·하프타임은 고르기만 하고, 다음 버튼으로 넘어간다
   document.querySelectorAll('.opt').forEach(o => o.onclick = () => {
-    const e = entry(); e.mode = o.dataset.mode;
+    const e = entry();
+    e.mode = e.mode === o.dataset.mode ? null : o.dataset.mode;
+    e.tin = e.tout = ''; $('tin').value = $('tout').value = '';
     renderDay();
-    setTimeout(nextDay, 220);
   });
   function nextDay() {
     const e = entry();
-    if (e.mode === 'time') { e.tin = $('tin').value; e.tout = $('tout').value; if (!calc(e)) return; }
+    if (!e.mode || !calc(e)) return;
     if (S.fromResult) { S.fromResult = false; openResult(); return; }
     if (S.cur < S.days - 1) { S.cur++; openDay(); } else openResult();
   }
@@ -350,6 +373,7 @@
     $('basePay').textContent = rm(base);
     $('otPay').textContent = rm(ot);
     $('hours').textContent = hm(mins);
+    $('avgHours').textContent = hm(Math.round(mins / S.days));
     $('otHours').textContent = otMin ? hm(otMin) : '없음';
 
     const chev = '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -357,7 +381,7 @@
       const r = rs[i];
       const s = e.mode === 'time' ? `${e.tin} – ${e.tout}` : r.kind;
       return `<button class="day" data-i="${i}" aria-label="${i + 1}일차 수정하기">
-        <span class="mid"><div class="t">${i + 1}일차</div><div class="s num">${s}</div></span>
+        <span class="mid"><div class="t">${i + 1}일차${dowOf(i) ? ` <span class="dw">${dowOf(i)}</span>` : ''}</div><div class="s num">${s}</div></span>
         <span class="p num">${rm(r.base + r.ot)}${r.otMin ? `<div class="s ot">OT ${hm(r.otMin)}</div>` : ''}</span>${chev}
       </button>`;
     }).join('');
@@ -367,12 +391,12 @@
       ...S.entries.map((e, i) => {
         const r = rs[i];
         const t = e.mode === 'time' ? `${e.tin}-${e.tout}` : r.kind;
-        return `${i + 1}일차  ${t}  ${rm(r.base + r.ot)}${r.otMin ? ` (OT ${hm(r.otMin)})` : ''}`;
+        return `${i + 1}일차${dowOf(i) ? `(${dowOf(i)})` : ''}  ${t}  ${rm(r.base + r.ot)}${r.otMin ? ` (OT ${hm(r.otMin)})` : ''}`;
       }),
       '',
       `기본 ${rm(base)} + OT ${rm(ot)}`,
       `총 ${rm(base + ot)}`,
-      `일한 시간 ${hm(mins)}, OT ${hm(otMin)}`,
+      `일한 시간 ${hm(mins)}, 하루 평균 ${hm(Math.round(mins / S.days))}, OT ${hm(otMin)}`,
     ].join('\n');
 
     $('cta').textContent = '다시 계산하기';
@@ -388,7 +412,7 @@
   };
 
   // ---------- 네비게이션 ----------
-  function reset() { S.entries = []; S.days = 5; show('days'); renderDays(); }
+  function reset() { S.entries = []; S.days = 5; S.dow = null; show('days'); renderDays(); }
   $('cta').onclick = () => {
     if (S.step === 'days') startDays();
     else if (S.step === 'day') nextDay();
