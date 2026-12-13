@@ -111,6 +111,11 @@
   .ap { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); height: 44px; width: 44px; border: none; border-radius: 12px; background: var(--blue-weak); color: var(--blue); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: transform .12s; }
   .ap:active { transform: translateY(-50%) scale(.92); }
   .preview[hidden] { display: none; }
+  .over { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 6px 4px; border: none; background: none; color: var(--sub); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
+  .over .ck { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--line); color: var(--bg); transition: background .2s, transform .2s; }
+  .over.on { color: var(--text); }
+  .over.on .ck { background: var(--blue); color: #fff; }
+  .over:active .ck { transform: scale(.9); }
   .preview { margin-top: 20px; padding: 20px; border-radius: var(--r); background: var(--fill); }
   .preview .k { font-size: 15px; color: var(--sub); }
   .preview .v { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
@@ -236,6 +241,7 @@
           <div class="field"><label for="tin">출근</label><div class="tf"><input type="text" id="tin" inputmode="numeric" placeholder="00:00" maxlength="5" autocomplete="off"><button class="ap" id="tinAp" aria-label="오전 오후 바꾸기">AM</button></div></div>
           <div class="field"><label for="tout">퇴근</label><div class="tf"><input type="text" id="tout" inputmode="numeric" placeholder="00:00" maxlength="5" autocomplete="off"><button class="ap" id="toutAp" aria-label="오전 오후 바꾸기">PM</button></div></div>
         </div>
+        <button class="over" id="over" aria-pressed="false"><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>24시간 넘게 일했어요</button>
         <div class="preview" id="preview" hidden>
           <div class="v num" id="pvV">RM 450</div>
           <div class="d" id="pvD"></div>
@@ -307,7 +313,8 @@
   function calc(e) {
     if (e.mode === 'full') return { mins: EST.full, est: true, base: RATE_FULL, ot: 0, otMin: 0, kind: '풀타임' };
     if (e.mode === 'half') return { mins: EST.half, est: true, base: RATE_HALF, ot: 0, otMin: 0, kind: '하프타임' };
-    const mins = dur(e.tin, e.tout);
+    let mins = dur(e.tin, e.tout);
+    if (mins != null && e.over24) mins += 1440; // 24시간 넘긴 근무: 하루로 보고 OT 계속
     if (mins == null) return null;
     if (mins <= HALF_MAX) return { mins, est: false, base: RATE_HALF, ot: 0, otMin: 0, kind: '하프타임' };
     const otMin = Math.max(0, mins - FULL_MAX);
@@ -389,7 +396,7 @@
 
   // ---------- 2. 하루씩 ----------
   function entry() {
-    if (!S.entries[S.cur]) S.entries[S.cur] = { mode: null, tin: '', tout: '', inT: '', outT: '', inAp: 'AM', outAp: 'PM' };
+    if (!S.entries[S.cur]) S.entries[S.cur] = { mode: null, tin: '', tout: '', inT: '', outT: '', inAp: 'AM', outAp: 'PM', over24: false };
     return S.entries[S.cur];
   }
   const amt = e => { const r = e && e.mode ? calc(e) : null; return r ? r.base + r.ot : 0; };
@@ -440,6 +447,7 @@
     const r = e.mode === 'time' ? calc(e) : null;
     const wasHidden = $('preview').hidden;
     $('preview').hidden = !r;
+    $('over').classList.toggle('on', !!e.over24); $('over').setAttribute('aria-pressed', !!e.over24);
     if (r) {
       const v = r.base + r.ot;
       roll($('pvV'), v, wasHidden ? v : null);
@@ -467,6 +475,7 @@
     if (el.id === 'tin' && !del && valid12(el.value)) $('tout').focus();
     renderDay();
   }
+  $('over').onclick = () => { const e = entry(); e.over24 = !e.over24; renderDay(); };
   function sync() {
     const e = entry();
     e.inT = $('tin').value; e.outT = $('tout').value;
@@ -484,7 +493,7 @@
   document.querySelectorAll('.opt').forEach(o => o.onclick = () => {
     const e = entry();
     e.mode = e.mode === o.dataset.mode ? null : o.dataset.mode;
-    e.tin = e.tout = e.inT = e.outT = ''; $('tin').value = $('tout').value = '';
+    e.tin = e.tout = e.inT = e.outT = ''; e.over24 = false; $('tin').value = $('tout').value = '';
     renderDay();
   });
   function nextDay() {
@@ -518,7 +527,7 @@
     const chev = '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     $('list').innerHTML = S.entries.map((e, i) => {
       const r = rs[i];
-      const s = e.mode === 'time' ? `${show12(e.tin)} – ${show12(e.tout)}` : r.kind;
+      const s = e.mode === 'time' ? `${show12(e.tin)} – ${show12(e.tout)}` + (e.over24 ? ` (${hm(r.mins)})` : '') : r.kind;
       return `<button class="day" data-i="${i}" aria-label="${i + 1}일차 수정하기">
         <span class="mid"><div class="t">${i + 1}일차${dowOf(i) ? ` <span class="dw">${dowOf(i)}</span>` : ''}</div><div class="s num">${s}</div></span>
         <span class="p num">${rm(r.base + r.ot)}${r.otMin ? `<div class="s ot">OT ${hm(r.otMin)}</div>` : ''}</span>${chev}
@@ -534,7 +543,7 @@
       `통역 정산 (${S.days}일)`,
       ...S.entries.map((e, i) => {
         const r = rs[i];
-        const t = e.mode === 'time' ? `${show12(e.tin)} - ${show12(e.tout)}` : r.kind;
+        const t = e.mode === 'time' ? `${show12(e.tin)} - ${show12(e.tout)}` + (e.over24 ? ` (${hm(r.mins)})` : '') : r.kind;
         return `${i + 1}일차${dowOf(i) ? `(${dowOf(i)})` : ''}  ${t}  ${rm(r.base + r.ot)}${r.otMin ? ` (OT ${hm(r.otMin)})` : ''}`;
       }),
       '',
