@@ -298,7 +298,7 @@
   const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
   const valid = t => /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
   // 12시간제 입력 ↔ 24시간제 저장
-  const valid12 = t => /^(0[1-9]|1[0-2]):[0-5]\d$/.test(t);
+  const valid12 = t => /^(0\d|1[0-2]):[0-5]\d$/.test(t); // 00:00도 받는다 (AM이면 자정)
   function to24(t, ap) {
     if (!valid12(t)) return '';
     let h = +t.slice(0, 2) % 12; if (ap === 'PM') h += 12;
