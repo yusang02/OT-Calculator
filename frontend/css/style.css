@@ -215,7 +215,8 @@ main { flex: 1; padding: 28px 24px 180px; }
 .form .field:first-child { margin-top: 40px; }
 .field input.tx { font-size: 18px; font-weight: 500; padding: 0 16px; height: 56px; }
 .field input.pin { font-size: 26px; letter-spacing: .4em; text-align: center; height: 64px; }
-.field .note { font-size: 14px; color: var(--sub); margin-top: 8px; }
+.field .note { font-size: 13px; font-weight: 400; color: var(--sub); margin-top: 8px; }
+#startDow { color: var(--blue); font-weight: 500; }
 .field .err { font-size: 14px; color: #f04452; margin-top: 8px; min-height: 20px; }
 .roles { display: flex; flex-wrap: wrap; gap: 8px; }
 .roles .chip { border: 2px solid transparent; padding: 8px 14px; }
