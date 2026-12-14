@@ -245,7 +245,8 @@ main { flex: 1; padding: 28px 24px 180px; }
 @keyframes saved { 0%, 40% { background: var(--blue-weak); } 100% { background: transparent; } }
 .empty { margin-top: 96px; text-align: center; color: var(--sub); font-size: 16px; }
 #homeList { margin-top: 24px; }
-#homeName { font-size: 22px; font-weight: 700; color: var(--text); text-decoration: underline var(--blue) 3px; text-underline-offset: 6px; text-decoration-skip-ink: none; }
+#homeName { font-size: 30px; line-height: 1.3; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
+#s-home .title { font-size: 17px; font-weight: 600; color: var(--sub); margin-top: 2px; letter-spacing: 0; }
 /* 아직 안 적은 날 */
 .day.todo .t { color: var(--sub); }
 .day.todo .p { color: var(--blue); font-size: 15px; }
