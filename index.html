@@ -241,8 +241,9 @@
   .gig .db { width: 52px; height: 52px; border-radius: 50%; background: color-mix(in srgb, var(--fill) 50%, transparent); flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
   .gig .db b { display: block; font-size: 18px; font-weight: 700; line-height: 1.1; }
   .gig .db span { font-size: 11px; color: var(--sub); font-weight: 500; line-height: 1.3; }
-  .gig .pc { text-align: right; flex-shrink: 0; }
-  .gig .todo { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--blue); background: var(--blue-weak); padding: 2px 8px; border-radius: 999px; }
+  /* 덜 적은 일: 날짜 원 오른쪽 위에 작은 점 */
+  .gig .db { position: relative; }
+  .gig .dot { position: absolute; top: 2px; right: 2px; width: 8px; height: 8px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 2px var(--bg); }
   .gig .mid { flex: 1; min-width: 0; }
   .gig .t { font-size: 16px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .gig .s { font-size: 14px; color: var(--sub); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -591,9 +592,9 @@
       last = ym(a);
       return head + `
         <button class="gig${g.id === justSaved ? ' new' : ''}" data-id="${esc(g.id)}">
-          <span class="db"><b class="num">${pd(a).getDate()}</b><span>${dow(a)}</span></span>
+          <span class="db"><b class="num">${pd(a).getDate()}</b><span>${dow(a)}</span>${left(g) ? '<i class="dot" aria-label="아직 다 안 적었어요"></i>' : ''}</span>
           <span class="mid"><div class="t">${esc(g.concert)}</div></span>
-          <span class="pc"><span class="p num">${rm(g.total)}</span>${left(g) ? `<br><span class="todo">${g.days.length - left(g)}/${g.days.length}일</span>` : ''}</span>
+          <span class="p num">${rm(g.total)}</span>
         </button>`;
     }).join('');
     $('homeList').querySelectorAll('.gig').forEach((d, i) => { d.classList.add('in'); d.style.animationDelay = Math.min(0.15 + i * 0.04, 0.6) + 's'; });
