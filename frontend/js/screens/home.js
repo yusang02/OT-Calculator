@@ -22,7 +22,7 @@ export async function openHome(justSaved) {
     return head + `
       <button class="gig${g.id === justSaved ? ' new' : ''}" data-id="${esc(g.id)}">
         <span class="db"><b class="num">${pd(a).getDate()}</b><span>${dow(a)}</span>${left(g) ? '<i class="dot" aria-label="아직 다 안 적었어요"></i>' : ''}</span>
-        <span class="mid"><div class="t">${esc(g.concert)}</div></span>
+        <span class="mid"><div class="t">${esc(g.concert)}</div><div class="s">${esc(g.role)}</div></span>
         <span class="p num">${rm(g.total)}</span>
       </button>`;
   }).join('');
