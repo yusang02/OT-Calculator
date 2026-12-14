@@ -57,7 +57,7 @@
   async function createProfile(name, pin) {
     name = String(name || '').trim();
     if (!name) return fail('BAD_NAME', '이름을 입력해주세요');
-    if (!/^\d{6,}$/.test(pin)) return fail('BAD_PIN_FORMAT', 'PIN은 숫자 6자리 이상이에요');
+    if (!/^\d{4}$/.test(pin)) return fail('BAD_PIN_FORMAT', 'PIN은 숫자 4자리예요');
     const profiles = read(K.profiles, []);
     const salt = uid();
     const p = { id: uid(), name, salt, pinHash: await hash(pin, salt), tokens: [], createdAt: Date.now() };
@@ -114,10 +114,22 @@
     const g = {
       id: uid(), profileId: profile.id, createdAt: Date.now(),
       concert: gig.concert.trim(), role: gig.role.trim(),
-      days: gig.days.map(d => ({ date: d.date, mode: d.mode, tin: d.tin || '', tout: d.tout || '', over24: !!d.over24 })),
+      days: gig.days.map(d => ({ date: d.date, mode: d.mode || null, tin: d.tin || '', tout: d.tout || '', over24: !!d.over24 })),
       base: gig.base, ot: gig.ot, total: gig.total,
     };
     const gigs = read(K.gigs, []); gigs.push(g); write(K.gigs, gigs);
+    return later(strip(g));
+  }
+  // 여러 날 일을 날마다 이어서 적을 수 있게 날짜별 기록과 합계를 바꾼다
+  async function updateGig(id, gig) {
+    const { profile } = need();
+    const gigs = read(K.gigs, []);
+    const g = gigs.find(x => x.id === id && x.profileId === profile.id);
+    if (!g) return fail('NOT_FOUND', '기록을 찾을 수 없어요');
+    if (!gig || !Array.isArray(gig.days) || !gig.days.length) return fail('BAD_GIG', '저장할 내용이 비어 있어요');
+    g.days = gig.days.map(d => ({ date: d.date, mode: d.mode || null, tin: d.tin || '', tout: d.tout || '', over24: !!d.over24 }));
+    g.base = gig.base; g.ot = gig.ot; g.total = gig.total; g.updatedAt = Date.now();
+    write(K.gigs, gigs);
     return later(strip(g));
   }
   async function deleteGig(id) {
@@ -131,6 +143,6 @@
 
   window.api = {
     listProfiles, createProfile, verifyPin, hasSavedPin, useSavedPin, currentProfile, leaveProfile,
-    listGigs, getGig, createGig, deleteGig,
+    listGigs, getGig, createGig, updateGig, deleteGig,
   };
 })();
