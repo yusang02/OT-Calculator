@@ -211,12 +211,13 @@
   .cta-wrap[hidden] { display: none; }
 
   /* 프로필 고르기 */
-  .profiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 16px; margin-top: 40px; }
-  .pf { border: none; background: none; color: var(--text); font: inherit; display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer; min-width: 0; }
-  .pf .av { width: 100%; aspect-ratio: 1; border-radius: var(--r); display: grid; place-items: center; font-size: 34px; font-weight: 700; color: #fff; transition: transform .15s; }
-  .pf:active .av { transform: scale(.95); }
-  .pf .nm { font-size: 15px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .pf.add .av { background: var(--fill); color: var(--sub); font-size: 40px; font-weight: 300; }
+  .profiles { margin: 32px -12px 0; }
+  .pf { width: 100%; border: none; background: none; color: var(--text); font: inherit; text-align: left; display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: var(--r); cursor: pointer; transition: background .15s, transform .15s; }
+  .pf:active { background: var(--fill); transform: scale(.98); }
+  .pf .av { width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; font-size: 18px; font-weight: 700; color: #fff; }
+  .pf .nm { flex: 1; min-width: 0; font-size: 17px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pf .chev { color: var(--weak); flex-shrink: 0; }
+  .pf.add .av { background: var(--fill); color: var(--sub); font-size: 24px; font-weight: 400; }
   .pf.add .nm { color: var(--sub); font-weight: 500; }
 
   /* 글자 입력칸 */
@@ -245,14 +246,17 @@
   .gig .s { font-size: 14px; color: var(--sub); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .gig .p { font-size: 16px; font-weight: 600; white-space: nowrap; }
   .gig.in { animation: up .5s cubic-bezier(.16,1,.3,1) both; }
+  /* 방금 저장한 일은 잠깐 파랗게 빛난다 */
+  .gig.new { animation: up .5s cubic-bezier(.16,1,.3,1) both, saved 1.6s .4s ease-out both; }
+  @keyframes saved { 0%, 40% { background: var(--blue-weak); } 100% { background: transparent; } }
   .empty { margin-top: 96px; text-align: center; color: var(--sub); font-size: 16px; }
   #homeList { margin-top: 24px; }
 
   /* 결과 화면 부가 정보 */
-  .meta { font-size: 15px; color: var(--sub); margin-top: 6px; }
+  .meta { font-size: 15px; color: var(--sub); margin-top: 6px; line-height: 1.6; }
   .day.static { cursor: default; }
 
-  @media (prefers-reduced-motion: reduce) { .gig.in { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .gig.in, .gig.new { animation: none; } }
 </style>
 <script src="api.js"></script>
 </head>
@@ -383,6 +387,7 @@
   const HALF_MAX = 5 * 60, FULL_MAX = 10 * 60, OT_PER_MIN = 1;
   const EST = { full: 10 * 60, half: 5 * 60 }; // 통계용: 시간 없이 고른 날
   const MAX_DAYS = 31;
+  const CHEV = '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const AVATAR = ['#3182f6', '#00b386', '#f59f00', '#8b5cf6', '#f0597a', '#14b8c4'];
 
   const $ = id => document.getElementById(id);
@@ -473,6 +478,7 @@
   const FLOW = ['gig', 'days', 'day'];
   function show(step) {
     S.step = step;
+    if (step !== 'home') $('toast').classList.remove('show');  // 알림이 다음 화면 버튼과 겹치지 않게
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 's-' + step));
     $('back').hidden = step === 'profiles' || step === 'home';
     if (step !== 'day') $('run').hidden = true;
@@ -496,7 +502,7 @@
     $('profiles').innerHTML = list.map((p, i) => `
       <button class="pf" data-id="${esc(p.id)}" data-name="${esc(p.name)}">
         <span class="av" style="background:${AVATAR[i % AVATAR.length]}">${esc([...p.name][0] || '?')}</span>
-        <span class="nm">${esc(p.name)}</span>
+        <span class="nm">${esc(p.name)}</span>${CHEV}
       </button>`).join('') + `
       <button class="pf add" id="addProfile"><span class="av">+</span><span class="nm">새 프로필</span></button>`;
   }
@@ -564,7 +570,7 @@
   $('switch').onclick = async () => { await api.leaveProfile(); openProfiles(); };
 
   // ---------- 홈 ----------
-  async function openHome() {
+  async function openHome(justSaved) {
     S.viewing = null;
     show('home');
     $('homeName').textContent = S.profile ? S.profile.name : '';
@@ -578,9 +584,9 @@
       const head = ym(a) !== last ? `<div class="month">${ym(a)}</div>` : '';
       last = ym(a);
       return head + `
-        <button class="gig" data-id="${esc(g.id)}">
+        <button class="gig${g.id === justSaved ? ' new' : ''}" data-id="${esc(g.id)}">
           <span class="db"><b class="num">${pd(a).getDate()}</b><span>${dow(a)}</span></span>
-          <span class="mid"><div class="t">${esc(g.concert)}</div><div class="s">${esc(g.role)}</div></span>
+          <span class="mid"><div class="t">${esc(g.concert)}</div></span>
           <span class="p num">${rm(g.total)}</span>
         </button>`;
     }).join('');
@@ -772,7 +778,7 @@
     setBar(1);
     $('resEyebrow').textContent = S.gig.concert;
     const first = dateOf(0), last = dateOf(S.days - 1);
-    $('resMeta').innerHTML = esc(S.gig.role) + (first ? `&nbsp;&nbsp;${range(first, last)}` : '');
+    $('resMeta').innerHTML = esc(S.gig.role) + (first ? `<br>${range(first, last)}` : '');
     const rollMs = roll($('total'), base + ot, 0);
     $('basePay').textContent = rm(base);
     $('otPay').textContent = rm(ot);
@@ -807,14 +813,13 @@
     S.busy = true; $('cta').disabled = true;
     const { base, ot } = totals();
     try {
-      await api.createGig({
+      const saved = await api.createGig({
         concert: S.gig.concert, role: S.gig.role,
         days: S.entries.map((e, i) => ({ date: dateOf(i), mode: e.mode, tin: e.tin, tout: e.tout, over24: !!e.over24 })),
         base, ot, total: base + ot,
       });
       S.busy = false;
-      toast('저장했어요');
-      openHome();
+      openHome(saved && saved.id);
     } catch (e) {
       S.busy = false; $('cta').disabled = false;
       if (e.code === 'NO_SESSION') return openProfiles();
