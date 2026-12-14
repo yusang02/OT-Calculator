@@ -44,7 +44,7 @@ export function show(step) {
   S.step = step;
   if (step !== 'home') $('toast').classList.remove('show');  // 알림이 다음 화면 버튼과 겹치지 않게
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 's-' + step));
-  $('back').hidden = step === 'profiles' || step === 'home';
+  $('back').hidden = step === 'profiles';
   if (step !== 'day') $('run').hidden = true;
   $('switch').hidden = step !== 'home';
   $('sub').hidden = !((step === 'result' && S.viewing) || step === 'day');
