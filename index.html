@@ -211,9 +211,10 @@
   .cta-wrap[hidden] { display: none; }
 
   /* 프로필 고르기 */
-  .profiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 16px; margin-top: 40px; }
-  .pf { border: none; background: none; color: var(--text); font: inherit; display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer; min-width: 0; }
-  .pf .av { width: 100%; aspect-ratio: 1; border-radius: var(--r); display: grid; place-items: center; font-size: 34px; font-weight: 700; color: #fff; transition: transform .15s; }
+  #s-profiles .title { text-align: center; }
+  .profiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px 16px; margin-top: 48px; }
+  .pf { width: 96px; border: none; background: none; color: var(--text); font: inherit; display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer; }
+  .pf .av { width: 96px; height: 96px; border-radius: var(--r); display: grid; place-items: center; font-size: 34px; font-weight: 700; color: #fff; transition: transform .15s; }
   .pf:active .av { transform: scale(.95); }
   .pf .nm { font-size: 15px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .pf.add .av { background: var(--fill); color: var(--sub); font-size: 40px; font-weight: 300; }
@@ -245,14 +246,17 @@
   .gig .s { font-size: 14px; color: var(--sub); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .gig .p { font-size: 16px; font-weight: 600; white-space: nowrap; }
   .gig.in { animation: up .5s cubic-bezier(.16,1,.3,1) both; }
+  /* 방금 저장한 일은 잠깐 파랗게 빛난다 */
+  .gig.new { animation: up .5s cubic-bezier(.16,1,.3,1) both, saved 1.6s .4s ease-out both; }
+  @keyframes saved { 0%, 40% { background: var(--blue-weak); } 100% { background: transparent; } }
   .empty { margin-top: 96px; text-align: center; color: var(--sub); font-size: 16px; }
   #homeList { margin-top: 24px; }
 
   /* 결과 화면 부가 정보 */
-  .meta { font-size: 15px; color: var(--sub); margin-top: 6px; }
+  .meta { font-size: 15px; color: var(--sub); margin-top: 6px; line-height: 1.6; }
   .day.static { cursor: default; }
 
-  @media (prefers-reduced-motion: reduce) { .gig.in { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .gig.in, .gig.new { animation: none; } }
 </style>
 <script src="api.js"></script>
 </head>
@@ -473,6 +477,7 @@
   const FLOW = ['gig', 'days', 'day'];
   function show(step) {
     S.step = step;
+    if (step !== 'home') $('toast').classList.remove('show');  // 알림이 다음 화면 버튼과 겹치지 않게
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 's-' + step));
     $('back').hidden = step === 'profiles' || step === 'home';
     if (step !== 'day') $('run').hidden = true;
@@ -564,7 +569,7 @@
   $('switch').onclick = async () => { await api.leaveProfile(); openProfiles(); };
 
   // ---------- 홈 ----------
-  async function openHome() {
+  async function openHome(justSaved) {
     S.viewing = null;
     show('home');
     $('homeName').textContent = S.profile ? S.profile.name : '';
@@ -578,9 +583,9 @@
       const head = ym(a) !== last ? `<div class="month">${ym(a)}</div>` : '';
       last = ym(a);
       return head + `
-        <button class="gig" data-id="${esc(g.id)}">
+        <button class="gig${g.id === justSaved ? ' new' : ''}" data-id="${esc(g.id)}">
           <span class="db"><b class="num">${pd(a).getDate()}</b><span>${dow(a)}</span></span>
-          <span class="mid"><div class="t">${esc(g.concert)}</div><div class="s">${esc(g.role)}</div></span>
+          <span class="mid"><div class="t">${esc(g.concert)}</div></span>
           <span class="p num">${rm(g.total)}</span>
         </button>`;
     }).join('');
@@ -772,7 +777,7 @@
     setBar(1);
     $('resEyebrow').textContent = S.gig.concert;
     const first = dateOf(0), last = dateOf(S.days - 1);
-    $('resMeta').innerHTML = esc(S.gig.role) + (first ? `&nbsp;&nbsp;${range(first, last)}` : '');
+    $('resMeta').innerHTML = esc(S.gig.role) + (first ? `<br>${range(first, last)}` : '');
     const rollMs = roll($('total'), base + ot, 0);
     $('basePay').textContent = rm(base);
     $('otPay').textContent = rm(ot);
@@ -807,14 +812,13 @@
     S.busy = true; $('cta').disabled = true;
     const { base, ot } = totals();
     try {
-      await api.createGig({
+      const saved = await api.createGig({
         concert: S.gig.concert, role: S.gig.role,
         days: S.entries.map((e, i) => ({ date: dateOf(i), mode: e.mode, tin: e.tin, tout: e.tout, over24: !!e.over24 })),
         base, ot, total: base + ot,
       });
       S.busy = false;
-      toast('저장했어요');
-      openHome();
+      openHome(saved && saved.id);
     } catch (e) {
       S.busy = false; $('cta').disabled = false;
       if (e.code === 'NO_SESSION') return openProfiles();
