@@ -39,6 +39,7 @@ $('sub').onclick = async () => {
 
 $('back').onclick = () => {
   switch (S.step) {
+    case 'home': return api.leaveProfile().then(openProfiles);  // 목록에서 뒤로: 프로필 고르기로
     case 'newprofile': case 'pin': return openProfiles();
     case 'gig': return openHome();
     case 'days': return openGig();

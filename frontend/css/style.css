@@ -197,6 +197,8 @@ main { flex: 1; padding: 28px 24px 180px; }
 /* 상단 오른쪽 */
 .nav-right { display: flex; align-items: center; }
 .nav-text[hidden] { display: none; }
+#switch { max-width: 160px; margin-right: 4px; padding: 7px 14px; border-radius: 999px; background: var(--fill); color: var(--text); font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#switch:active { background: var(--line); }
 .bar.off { visibility: hidden; }
 .cta-wrap[hidden] { display: none; }
 
@@ -215,7 +217,8 @@ main { flex: 1; padding: 28px 24px 180px; }
 .form .field:first-child { margin-top: 40px; }
 .field input.tx { font-size: 18px; font-weight: 500; padding: 0 16px; height: 56px; }
 .field input.pin { font-size: 26px; letter-spacing: .4em; text-align: center; height: 64px; }
-.field .note { font-size: 14px; color: var(--sub); margin-top: 8px; }
+.field .note { font-size: 13px; font-weight: 400; color: var(--sub); margin-top: 8px; }
+#startDow { color: var(--blue); font-weight: 500; }
 .field .err { font-size: 14px; color: #f04452; margin-top: 8px; min-height: 20px; }
 .roles { display: flex; flex-wrap: wrap; gap: 8px; }
 .roles .chip { border: 2px solid transparent; padding: 8px 14px; }
@@ -244,7 +247,6 @@ main { flex: 1; padding: 28px 24px 180px; }
 @keyframes saved { 0%, 40% { background: var(--blue-weak); } 100% { background: transparent; } }
 .empty { margin-top: 96px; text-align: center; color: var(--sub); font-size: 16px; }
 #homeList { margin-top: 24px; }
-#homeName { font-size: 22px; font-weight: 700; color: var(--text); }
 /* 아직 안 적은 날 */
 .day.todo .t { color: var(--sub); }
 .day.todo .p { color: var(--blue); font-size: 15px; }

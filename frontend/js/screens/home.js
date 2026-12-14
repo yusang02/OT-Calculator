@@ -9,7 +9,7 @@ import { openSaved } from './result.js';
 export async function openHome(justSaved) {
   S.viewing = null;
   show('home');
-  $('homeName').textContent = S.profile ? S.profile.name : '';
+  $('switch').textContent = S.profile ? S.profile.name : '프로필';  // 오른쪽 위에 지금 프로필 이름 (나중에 설정으로 연결할 자리)
   $('cta').textContent = '+ 새 일';
   let gigs;
   try { gigs = await api.listGigs(); } catch (e) { if (e.code === 'NO_SESSION') return openProfiles(); return oops(e); }
@@ -22,7 +22,7 @@ export async function openHome(justSaved) {
     return head + `
       <button class="gig${g.id === justSaved ? ' new' : ''}" data-id="${esc(g.id)}">
         <span class="db"><b class="num">${pd(a).getDate()}</b><span>${dow(a)}</span>${left(g) ? '<i class="dot" aria-label="아직 다 안 적었어요"></i>' : ''}</span>
-        <span class="mid"><div class="t">${esc(g.concert)}</div></span>
+        <span class="mid"><div class="t">${esc(g.concert)}</div><div class="s">${esc(g.role)}</div></span>
         <span class="p num">${rm(g.total)}</span>
       </button>`;
   }).join('');
