@@ -1,0 +1,86 @@
+// 결과: 새로 계산한 결과와 저장된 기록을 같은 화면으로 보여 준다
+import * as api from '../api.js';
+import { S, dateOf } from '../state.js';
+import { totals, to12, show12, range, md, dow, rm, hm } from '../calc.js';
+import { $, esc, show, setBar, roll, replay, toast, oops } from '../ui.js';
+import { openHome } from './home.js';
+import { openProfiles } from './profiles.js';
+import { openDay } from './day.js';
+
+export function openResult() {
+  const { rs, filled, base, ot, otMin, mins } = totals(S.entries);
+  const v = !!S.viewing;
+
+  show('result');
+  setBar(1);
+  $('resEyebrow').textContent = S.gig.concert;
+  const first = dateOf(0), last = dateOf(S.days - 1);
+  $('resMeta').innerHTML = esc(S.gig.role) + (first ? `<br>${range(first, last)}` : '');
+  const rollMs = roll($('total'), base + ot, 0);
+  $('basePay').textContent = rm(base);
+  $('otPay').textContent = rm(ot);
+  $('hours').textContent = hm(mins);
+  $('avgHours').textContent = filled ? hm(Math.round(mins / filled)) : '–';
+  $('otHours').textContent = otMin ? hm(otMin) : '없음';
+
+  const chev = '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  $('list').innerHTML = S.entries.map((e, i) => {
+    const r = rs[i], d = dateOf(i);
+    const head = `<div class="t">${i + 1}일차${d ? ` <span class="dw">${md(d)} ${dow(d)}</span>` : ''}</div>`;
+    if (!r) return `<button class="day todo" data-i="${i}" aria-label="${i + 1}일차 적기">
+      <span class="mid">${head}<div class="s">아직 안 적었어요</div></span><span class="p">적기</span>${chev}
+    </button>`;
+    const s = e.mode === 'time' ? `${show12(e.tin)} – ${show12(e.tout)}` + (e.over24 ? ` (${hm(r.mins)})` : '') : r.kind;
+    return `<button class="day" data-i="${i}" aria-label="${i + 1}일차 수정하기">
+      <span class="mid">${head}<div class="s num">${s}</div></span>
+      <span class="p num">${rm(r.base + r.ot)}${r.otMin ? `<div class="s ot">OT ${hm(r.otMin)}</div>` : ''}</span>${chev}
+    </button>`;
+  }).join('');
+  $('list').querySelectorAll('.day').forEach((d, i) => { d.classList.add('in'); d.style.animationDelay = (0.3 + i * 0.06) + 's'; });
+  // 끝에 OT를 한 번 더 강조한다
+  $('otRow').classList.remove('peak');
+  clearTimeout(S.peakT);
+  if (ot > 0) S.peakT = setTimeout(() => replay($('otRow'), 'peak'), rollMs + 150);
+
+  // 저장한 일: 고친 게 있으면 저장, 안 적은 날이 남았으면 이어서 적기
+  $('cta').textContent = !v || S.dirty ? '저장' : filled < S.days ? '이어서 적기' : '목록으로';
+  $('cta').disabled = false;
+}
+$('list').onclick = ev => {
+  const b = ev.target.closest('.day'); if (!b) return;
+  S.cur = +b.dataset.i; S.fromResult = true; openDay();
+};
+// 다 적지 않아도 저장한다. 안 적은 날은 mode 없이 남겨 두고 나중에 이어서 적는다
+export async function save() {
+  if (S.busy) return;
+  S.busy = true; $('cta').disabled = true;
+  const { rs, base, ot } = totals(S.entries);
+  const days = S.entries.map((e, i) => rs[i] ? { date: dateOf(i), mode: e.mode, tin: e.tin, tout: e.tout, over24: !!e.over24 } : { date: dateOf(i), mode: null });
+  try {
+    const data = { concert: S.gig.concert, role: S.gig.role, days, base, ot, total: base + ot };
+    const saved = S.viewing ? await api.updateGig(S.viewing.id, data) : await api.createGig(data);
+    S.dirty = false;
+    S.busy = false;
+    openHome(saved && saved.id);
+  } catch (e) {
+    S.busy = false; $('cta').disabled = false;
+    if (e.code === 'NO_SESSION') return openProfiles();
+    oops(e);
+  }
+}
+export function openSaved(g) {
+  S.viewing = g; S.dirty = false; S.fromResult = false;
+  S.gig = { concert: g.concert, role: g.role, start: g.days[0].date };
+  S.days = g.days.length;
+  S.entries = g.days.map(d => {
+    if (!d.mode) return null;
+    const a = d.tin ? to12(d.tin) : { t: '', ap: 'AM' }, b = d.tout ? to12(d.tout) : { t: '', ap: 'PM' };
+    return { mode: d.mode, tin: d.tin, tout: d.tout, over24: !!d.over24, inT: a.t, outT: b.t, inAp: a.ap, outAp: b.ap };
+  });
+  openResult();
+}
+// 결과 화면의 삭제
+export async function removeViewing() {
+  if (!S.viewing || !confirm(`'${S.viewing.concert}' 기록을 삭제할까요?`)) return;
+  try { await api.deleteGig(S.viewing.id); toast('삭제했어요'); openHome(); } catch (e) { oops(e); }
+}
