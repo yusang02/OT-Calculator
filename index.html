@@ -86,9 +86,6 @@
   .stepper .val small { font-size: 22px; font-weight: 600; margin-left: 2px; }
   .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
   .label { font-size: 15px; color: var(--sub); font-weight: 500; margin-top: 40px; }
-  .dows { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 12px; }
-  .dows .chip { padding: 0; height: 44px; border-radius: 12px; border: 2px solid transparent; }
-  .dows .chip.on { border-color: var(--blue); background: var(--blue-weak); }
   .chip { border: none; background: var(--fill); color: var(--text); font: inherit; font-size: 15px; font-weight: 500; padding: 9px 16px; border-radius: 999px; cursor: pointer; }
   .chip.on { background: var(--blue-weak); color: var(--blue); font-weight: 600; }
   .rule { margin-top: 40px; font-size: 14px; color: var(--sub); line-height: 1.7; }
@@ -206,7 +203,58 @@
   }
   .toast { position: fixed; left: 50%; bottom: calc(150px + env(safe-area-inset-bottom)); transform: translate(-50%, 16px); opacity: 0; pointer-events: none; background: #4e5968; color: #fff; padding: 12px 18px; border-radius: 999px; font-size: 15px; font-weight: 500; transition: opacity .25s, transform .35s cubic-bezier(.16,1,.3,1); white-space: nowrap; }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* 상단 오른쪽 */
+  .nav-right { display: flex; align-items: center; }
+  .nav-text[hidden] { display: none; }
+  .bar.off { visibility: hidden; }
+  .cta-wrap[hidden] { display: none; }
+
+  /* 프로필 고르기 */
+  .profiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 16px; margin-top: 40px; }
+  .pf { border: none; background: none; color: var(--text); font: inherit; display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer; min-width: 0; }
+  .pf .av { width: 100%; aspect-ratio: 1; border-radius: var(--r); display: grid; place-items: center; font-size: 34px; font-weight: 700; color: #fff; transition: transform .15s; }
+  .pf:active .av { transform: scale(.95); }
+  .pf .nm { font-size: 15px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pf.add .av { background: var(--fill); color: var(--sub); font-size: 40px; font-weight: 300; }
+  .pf.add .nm { color: var(--sub); font-weight: 500; }
+
+  /* 글자 입력칸 */
+  .form .field { margin-top: 32px; }
+  .form .field:first-child { margin-top: 40px; }
+  .field input.tx { font-size: 18px; font-weight: 500; padding: 0 16px; height: 56px; }
+  .field input.pin { font-size: 26px; letter-spacing: .4em; text-align: center; height: 64px; }
+  .field .note { font-size: 14px; color: var(--sub); margin-top: 8px; }
+  .field .err { font-size: 14px; color: #f04452; margin-top: 8px; min-height: 20px; }
+  .roles { display: flex; flex-wrap: wrap; gap: 8px; }
+  .roles .chip { border: 2px solid transparent; padding: 8px 14px; }
+  .roles .chip.on { border-color: var(--blue); }
+  #roleCustom { margin-top: 10px; }
+  #roleCustom[hidden] { display: none; }
+
+  /* 홈 목록 */
+  .month { font-size: 14px; color: var(--sub); font-weight: 600; padding: 28px 0 4px; }
+  .month:first-child { padding-top: 8px; }
+  .gig { width: 100%; display: flex; align-items: center; gap: 14px; border: none; background: none; color: var(--text); font: inherit; text-align: left; padding: 12px 0; cursor: pointer; border-radius: 12px; }
+  .gig:active { background: var(--fill); }
+  .gig .db { width: 44px; flex-shrink: 0; text-align: center; }
+  .gig .db b { display: block; font-size: 20px; font-weight: 700; line-height: 1.2; }
+  .gig .db span { font-size: 12px; color: var(--sub); }
+  .gig .mid { flex: 1; min-width: 0; }
+  .gig .t { font-size: 16px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gig .s { font-size: 14px; color: var(--sub); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gig .p { font-size: 16px; font-weight: 600; white-space: nowrap; }
+  .gig.in { animation: up .5s cubic-bezier(.16,1,.3,1) both; }
+  .empty { margin-top: 96px; text-align: center; color: var(--sub); font-size: 16px; }
+  #homeList { margin-top: 24px; }
+
+  /* 결과 화면 부가 정보 */
+  .meta { font-size: 15px; color: var(--sub); margin-top: 6px; }
+  .day.static { cursor: default; }
+
+  @media (prefers-reduced-motion: reduce) { .gig.in { animation: none; } }
 </style>
+<script src="api.js"></script>
 </head>
 <body>
 <div class="app">
@@ -214,21 +262,64 @@
     <button class="icon-btn" id="back" aria-label="뒤로" hidden>
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
-    <div class="run" id="run" hidden aria-live="polite">누적 <b class="num" id="runV">RM 0</b></div>
+    <div class="nav-right">
+      <div class="run" id="run" hidden aria-live="polite">누적 <b class="num" id="runV">RM 0</b></div>
+      <button class="nav-text" id="switch" hidden>프로필</button>
+    </div>
   </div>
-  <div class="bar"><div id="bar"></div></div>
+  <div class="bar off" id="barWrap"><div id="bar"></div></div>
 
   <main>
+    <!-- 프로필 고르기 -->
+    <section class="screen" id="s-profiles">
+      <h1 class="title">누가 쓰나요?</h1>
+      <div class="profiles" id="profiles"></div>
+    </section>
+
+    <!-- 새 프로필 -->
+    <section class="screen" id="s-newprofile">
+      <h1 class="title">새 프로필을
+만들어요</h1>
+      <div class="form">
+        <div class="field"><label for="npName">이름</label><input class="tx" type="text" id="npName" maxlength="20" autocomplete="off"></div>
+        <div class="field"><label for="npPin">PIN</label><input class="pin" type="password" id="npPin" inputmode="numeric" maxlength="12" autocomplete="new-password"><p class="note">숫자 6자리 이상</p><p class="err" id="npErr"></p></div>
+      </div>
+    </section>
+
+    <!-- PIN -->
+    <section class="screen" id="s-pin">
+      <p class="eyebrow" id="pinName"></p>
+      <h1 class="title">PIN을 입력해주세요</h1>
+      <div class="form">
+        <div class="field"><input class="pin" type="password" id="pin" inputmode="numeric" maxlength="12" autocomplete="current-password" aria-label="PIN"><p class="err" id="pinErr"></p></div>
+      </div>
+    </section>
+
+    <!-- 홈: 일한 기록 -->
+    <section class="screen" id="s-home">
+      <p class="eyebrow" id="homeName"></p>
+      <h1 class="title">일한 기록</h1>
+      <div id="homeList"></div>
+    </section>
+
+    <!-- 새 일: 콘서트·역할·시작 날짜 -->
+    <section class="screen" id="s-gig">
+      <h1 class="title">어떤 일이었나요?</h1>
+      <div class="form">
+        <div class="field"><label for="concert">콘서트 이름</label><input class="tx" type="text" id="concert" maxlength="60" autocomplete="off"></div>
+        <div class="field"><label>맡은 역할</label><div class="roles" id="roles"></div><input class="tx" type="text" id="roleCustom" maxlength="40" placeholder="역할을 입력해주세요" autocomplete="off" hidden></div>
+        <div class="field"><label for="start">시작 날짜</label><input class="tx" type="date" id="start"><p class="note" id="startDow"></p></div>
+      </div>
+    </section>
+
     <!-- 1. 일수 -->
-    <section class="screen active" id="s-days">
+    <section class="screen" id="s-days">
       <h1 class="title">며칠 일하셨나요?</h1>
       <div class="stepper">
         <button id="minus" aria-label="하루 빼기">−</button>
         <div class="val num" aria-live="polite"><span id="count">5</span><small>일</small></div>
         <button id="plus" aria-label="하루 더하기">+</button>
       </div>
-      <p class="label">시작 요일</p>
-      <div class="chips dows" id="dows"></div>
     </section>
 
     <!-- 2. 하루씩 -->
@@ -257,8 +348,9 @@
 
     <!-- 3. 결과 -->
     <section class="screen" id="s-result">
-      <p class="eyebrow" id="resEyebrow">5일 동안 받을 금액</p>
+      <p class="eyebrow" id="resEyebrow"></p>
       <h1 class="title"><span class="em num" id="total">RM 0</span></h1>
+      <p class="meta" id="resMeta"></p>
       <div class="rows">
         <div class="row"><div class="k">기본 일당</div><div class="v num" id="basePay"></div></div>
         <div class="row" id="otRow"><div class="k">OT 수당</div><div class="v num" id="otPay"></div></div>
@@ -274,25 +366,44 @@
   </main>
 </div>
 
-<div class="cta-wrap">
+<div class="cta-wrap" id="ctaWrap">
   <div class="cta-inner">
     <button class="cta" id="cta">다음</button>
-    <button class="sub-btn" id="sub" hidden>내역 복사</button>
+    <button class="sub-btn" id="sub" hidden>삭제</button>
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 (() => {
+  // 맡은 역할 목록. 새 역할은 여기에만 추가하면 된다 ("직접 입력"은 화면에서 자동으로 붙는다)
+  const ROLES = ['Production - Stage', 'Production - Laser', 'Entourage - Part C'];
+
   const RATE_FULL = 450, RATE_HALF = 225;
   const HALF_MAX = 5 * 60, FULL_MAX = 10 * 60, OT_PER_MIN = 1;
   const EST = { full: 10 * 60, half: 5 * 60 }; // 통계용: 시간 없이 고른 날
   const MAX_DAYS = 31;
+  const AVATAR = ['#3182f6', '#00b386', '#f59f00', '#8b5cf6', '#f0597a', '#14b8c4'];
 
   const $ = id => document.getElementById(id);
-  const S = { step: 'days', days: 5, cur: 0, entries: [], fromResult: false, dow: null };
-  const DOW = ['월', '화', '수', '목', '금', '토', '일'];
-  const dowOf = i => S.dow == null ? '' : DOW[(S.dow + i) % 7];
+  const S = { step: null, days: 5, cur: 0, entries: [], fromResult: false, profile: null, gig: null, viewing: null, busy: false };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // ---------- 날짜 ----------
+  const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+  const pd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const ds = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const addDays = (s, n) => { const d = pd(s); d.setDate(d.getDate() + n); return ds(d); };
+  const today = () => ds(new Date());
+  const md = s => { const d = pd(s); return `${d.getMonth() + 1}월 ${d.getDate()}일`; };
+  const dow = s => DOW[pd(s).getDay()];
+  const ym = s => { const d = pd(s); return `${d.getFullYear()}년 ${d.getMonth() + 1}월`; };
+  const dateOf = i => S.gig && S.gig.start ? addDays(S.gig.start, i) : '';
+  function range(a, b) {
+    if (a === b) return md(a);
+    const A = pd(a), B = pd(b);
+    return A.getMonth() === B.getMonth() && A.getFullYear() === B.getFullYear() ? `${md(a)} – ${B.getDate()}일` : `${md(a)} – ${md(b)}`;
+  }
 
   // ---------- 계산 ----------
   const toMin = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
@@ -359,23 +470,162 @@
   }
 
   // ---------- 공통 ----------
+  const FLOW = ['gig', 'days', 'day'];
   function show(step) {
     S.step = step;
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 's-' + step));
-    $('back').hidden = step === 'days';
+    $('back').hidden = step === 'profiles' || step === 'home';
     if (step !== 'day') $('run').hidden = true;
-    $('sub').hidden = step !== 'result';
+    $('switch').hidden = step !== 'home';
+    $('sub').hidden = !(step === 'result' && S.viewing);
+    $('ctaWrap').hidden = step === 'profiles';
+    $('barWrap').classList.toggle('off', !(FLOW.includes(step) || (step === 'result' && !S.viewing)));
+    $('cta').disabled = false;
     window.scrollTo(0, 0);
   }
   const setBar = p => $('bar').style.width = (p * 100) + '%';
   let toastT;
   function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2500); }
+  const oops = err => toast(err && err.message ? err.message : '문제가 생겼어요. 다시 해주세요');
+
+  // ---------- 프로필 ----------
+  async function openProfiles() {
+    S.profile = null;
+    const list = await api.listProfiles();
+    show('profiles');
+    $('profiles').innerHTML = list.map((p, i) => `
+      <button class="pf" data-id="${esc(p.id)}" data-name="${esc(p.name)}">
+        <span class="av" style="background:${AVATAR[i % AVATAR.length]}">${esc([...p.name][0] || '?')}</span>
+        <span class="nm">${esc(p.name)}</span>
+      </button>`).join('') + `
+      <button class="pf add" id="addProfile"><span class="av">+</span><span class="nm">새 프로필</span></button>`;
+  }
+  $('profiles').onclick = async ev => {
+    const b = ev.target.closest('.pf'); if (!b) return;
+    if (b.id === 'addProfile') return openNewProfile();
+    const p = { id: b.dataset.id, name: b.dataset.name };
+    if (api.hasSavedPin(p.id)) {
+      try { S.profile = await api.useSavedPin(p.id); return openHome(); } catch (e) { /* PIN 다시 받기 */ }
+    }
+    openPin(p);
+  };
+
+  function openNewProfile() {
+    show('newprofile');
+    $('npName').value = ''; $('npPin').value = ''; $('npErr').textContent = '';
+    $('cta').textContent = '만들기';
+    renderNewProfile();
+    $('npName').focus();
+  }
+  function renderNewProfile() {
+    $('npPin').value = $('npPin').value.replace(/\D/g, '');
+    $('cta').disabled = !($('npName').value.trim() && /^\d{6,}$/.test($('npPin').value)) || S.busy;
+  }
+  $('npName').oninput = renderNewProfile;
+  $('npPin').oninput = renderNewProfile;
+  async function submitNewProfile() {
+    if (S.busy) return;
+    S.busy = true; renderNewProfile();
+    try {
+      const { profile } = await api.createProfile($('npName').value, $('npPin').value);
+      S.profile = profile; openHome();
+    } catch (e) { $('npErr').textContent = e.message; }
+    S.busy = false; if (S.step === 'newprofile') renderNewProfile();
+  }
+
+  // PIN은 이 기기에서 처음 한 번만 묻는다
+  function openPin(p) {
+    S.pinFor = p;
+    show('pin');
+    $('pinName').textContent = p.name;
+    $('pin').value = ''; $('pinErr').textContent = '';
+    $('cta').textContent = '확인';
+    renderPin();
+    $('pin').focus();
+  }
+  function renderPin() {
+    $('pin').value = $('pin').value.replace(/\D/g, '');
+    $('cta').disabled = !/^\d{6,}$/.test($('pin').value) || S.busy;
+  }
+  $('pin').oninput = () => { $('pinErr').textContent = ''; renderPin(); };
+  async function submitPin() {
+    if (S.busy) return;
+    S.busy = true; renderPin();
+    try {
+      const { profile } = await api.verifyPin(S.pinFor.id, $('pin').value);
+      S.profile = profile; S.busy = false; return openHome();
+    } catch (e) {
+      $('pinErr').textContent = e.message;
+      $('pin').value = '';
+      band($('pin'), 1); band($('pin'), -1);
+    }
+    S.busy = false; renderPin(); $('pin').focus();
+  }
+  $('switch').onclick = async () => { await api.leaveProfile(); openProfiles(); };
+
+  // ---------- 홈 ----------
+  async function openHome() {
+    S.viewing = null;
+    show('home');
+    $('homeName').textContent = S.profile ? S.profile.name : '';
+    $('cta').textContent = '+ 새 일';
+    let gigs;
+    try { gigs = await api.listGigs(); } catch (e) { if (e.code === 'NO_SESSION') return openProfiles(); return oops(e); }
+    if (!gigs.length) { $('homeList').innerHTML = '<p class="empty">아직 저장한 일이 없어요</p>'; return; }
+    let last = '';
+    $('homeList').innerHTML = gigs.map(g => {
+      const a = g.days[0].date;
+      const head = ym(a) !== last ? `<div class="month">${ym(a)}</div>` : '';
+      last = ym(a);
+      return head + `
+        <button class="gig" data-id="${esc(g.id)}">
+          <span class="db"><b class="num">${pd(a).getDate()}</b><span>${dow(a)}</span></span>
+          <span class="mid"><div class="t">${esc(g.concert)}</div><div class="s">${esc(g.role)}</div></span>
+          <span class="p num">${rm(g.total)}</span>
+        </button>`;
+    }).join('');
+    $('homeList').querySelectorAll('.gig').forEach((d, i) => { d.classList.add('in'); d.style.animationDelay = Math.min(0.15 + i * 0.04, 0.6) + 's'; });
+  }
+  $('homeList').onclick = async ev => {
+    const b = ev.target.closest('.gig'); if (!b) return;
+    try { openSaved(await api.getGig(b.dataset.id)); } catch (e) { oops(e); }
+  };
+
+  // ---------- 새 일 ----------
+  function newGig() {
+    S.gig = { concert: '', role: '', custom: false, start: today() };
+    S.entries = []; S.days = 5; S.viewing = null; S.fromResult = false;
+    openGig();
+  }
+  $('roles').innerHTML = ROLES.map(r => `<button class="chip" data-role="${esc(r)}">${esc(r)}</button>`).join('') + '<button class="chip" data-custom="1">직접 입력</button>';
+  function openGig() {
+    show('gig');
+    setBar(0);
+    $('concert').value = S.gig.concert;
+    $('roleCustom').value = S.gig.custom ? S.gig.role : '';
+    $('start').value = S.gig.start;
+    $('cta').textContent = '다음';
+    renderGig();
+  }
+  function renderGig() {
+    const g = S.gig;
+    document.querySelectorAll('#roles .chip').forEach(c => c.classList.toggle('on', g.custom ? !!c.dataset.custom : c.dataset.role === g.role && !!g.role));
+    $('roleCustom').hidden = !g.custom;
+    $('startDow').textContent = g.start ? `${dow(g.start)}요일부터` : '';
+    $('cta').disabled = !(g.concert.trim() && g.role.trim() && g.start);
+  }
+  $('concert').oninput = () => { S.gig.concert = $('concert').value; renderGig(); };
+  $('roles').onclick = ev => {
+    const c = ev.target.closest('.chip'); if (!c) return;
+    if (c.dataset.custom) { S.gig.custom = true; S.gig.role = $('roleCustom').value; renderGig(); $('roleCustom').focus(); }
+    else { S.gig.custom = false; S.gig.role = c.dataset.role; renderGig(); }
+  };
+  $('roleCustom').oninput = () => { S.gig.role = $('roleCustom').value; renderGig(); };
+  $('start').oninput = $('start').onchange = () => { S.gig.start = $('start').value; renderGig(); };
 
   // ---------- 1. 일수 ----------
-  $('dows').innerHTML = DOW.map((d, i) => `<button class="chip" data-i="${i}">${d}</button>`).join('');
-  $('dows').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; const i = +c.dataset.i; S.dow = S.dow === i ? null : i; renderDays(); };
+  function openDays() { show('days'); renderDays(); }
   function renderDays() {
-    document.querySelectorAll('#dows .chip').forEach(c => c.classList.toggle('on', +c.dataset.i === S.dow));
     roll($('count'), S.days, null, String);
     $('minus').classList.toggle('lim', S.days <= 1);
     $('plus').classList.toggle('lim', S.days >= MAX_DAYS);
@@ -431,8 +681,8 @@
     return true;
   }
   function openDay() {
-    const e = entry(), n = S.cur + 1;
-    $('dayEyebrow').textContent = `${n}일차` + (dowOf(S.cur) ? ` ${dowOf(S.cur)}요일` : '');
+    const e = entry(), n = S.cur + 1, d = dateOf(S.cur);
+    $('dayEyebrow').textContent = `${n}일차` + (d ? ` ${md(d)} ${dow(d)}요일` : '');
     $('tin').value = e.inT; $('tout').value = e.outT;
     $('tinAp').textContent = e.inAp; $('toutAp').textContent = e.outAp;
     show('day');
@@ -508,15 +758,21 @@
   }
 
   // ---------- 3. 결과 ----------
-  let summary = '';
-  function openResult() {
+  // 새로 계산한 결과와 저장된 기록을 같은 화면으로 보여 준다
+  function totals() {
     const rs = S.entries.map(calc);
     const sum = f => rs.reduce((a, r) => a + f(r), 0);
-    const base = sum(r => r.base), ot = sum(r => r.ot), otMin = sum(r => r.otMin), mins = sum(r => r.mins);
+    return { rs, base: sum(r => r.base), ot: sum(r => r.ot), otMin: sum(r => r.otMin), mins: sum(r => r.mins) };
+  }
+  function openResult() {
+    const { rs, base, ot, otMin, mins } = totals();
+    const v = !!S.viewing;
 
     show('result');
     setBar(1);
-    $('resEyebrow').textContent = `${S.days}일 동안 받을 금액`;
+    $('resEyebrow').textContent = S.gig.concert;
+    const first = dateOf(0), last = dateOf(S.days - 1);
+    $('resMeta').innerHTML = esc(S.gig.role) + (first ? `&nbsp;&nbsp;${range(first, last)}` : '');
     const rollMs = roll($('total'), base + ot, 0);
     $('basePay').textContent = rm(base);
     $('otPay').textContent = rm(ot);
@@ -524,12 +780,12 @@
     $('avgHours').textContent = hm(Math.round(mins / S.days));
     $('otHours').textContent = otMin ? hm(otMin) : '없음';
 
-    const chev = '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const chev = v ? '' : '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     $('list').innerHTML = S.entries.map((e, i) => {
-      const r = rs[i];
+      const r = rs[i], d = dateOf(i);
       const s = e.mode === 'time' ? `${show12(e.tin)} – ${show12(e.tout)}` + (e.over24 ? ` (${hm(r.mins)})` : '') : r.kind;
-      return `<button class="day" data-i="${i}" aria-label="${i + 1}일차 수정하기">
-        <span class="mid"><div class="t">${i + 1}일차${dowOf(i) ? ` <span class="dw">${dowOf(i)}</span>` : ''}</div><div class="s num">${s}</div></span>
+      return `<button class="day${v ? ' static' : ''}" data-i="${i}" ${v ? 'tabindex="-1"' : `aria-label="${i + 1}일차 수정하기"`}>
+        <span class="mid"><div class="t">${i + 1}일차${d ? ` <span class="dw">${md(d)} ${dow(d)}</span>` : ''}</div><div class="s num">${s}</div></span>
         <span class="p num">${rm(r.base + r.ot)}${r.otMin ? `<div class="s ot">OT ${hm(r.otMin)}</div>` : ''}</span>${chev}
       </button>`;
     }).join('');
@@ -539,44 +795,72 @@
     clearTimeout(S.peakT);
     if (ot > 0) S.peakT = setTimeout(() => replay($('otRow'), 'peak'), rollMs + 150);
 
-    summary = [
-      `통역 정산 (${S.days}일)`,
-      ...S.entries.map((e, i) => {
-        const r = rs[i];
-        const t = e.mode === 'time' ? `${show12(e.tin)} - ${show12(e.tout)}` + (e.over24 ? ` (${hm(r.mins)})` : '') : r.kind;
-        return `${i + 1}일차${dowOf(i) ? `(${dowOf(i)})` : ''}  ${t}  ${rm(r.base + r.ot)}${r.otMin ? ` (OT ${hm(r.otMin)})` : ''}`;
-      }),
-      '',
-      `기본 ${rm(base)} + OT ${rm(ot)}`,
-      `총 ${rm(base + ot)}`,
-      `일한 시간 ${hm(mins)}, 하루 평균 ${hm(Math.round(mins / S.days))}, OT ${hm(otMin)}`,
-    ].join('\n');
-
-    $('cta').textContent = '다시 계산하기';
-    $('cta').disabled = false;
+    $('cta').textContent = v ? '목록으로' : '저장';
   }
   $('list').onclick = ev => {
+    if (S.viewing) return;
     const b = ev.target.closest('.day'); if (!b) return;
     S.cur = +b.dataset.i; S.fromResult = true; openDay();
   };
+  async function save() {
+    if (S.busy) return;
+    S.busy = true; $('cta').disabled = true;
+    const { base, ot } = totals();
+    try {
+      await api.createGig({
+        concert: S.gig.concert, role: S.gig.role,
+        days: S.entries.map((e, i) => ({ date: dateOf(i), mode: e.mode, tin: e.tin, tout: e.tout, over24: !!e.over24 })),
+        base, ot, total: base + ot,
+      });
+      S.busy = false;
+      toast('저장했어요');
+      openHome();
+    } catch (e) {
+      S.busy = false; $('cta').disabled = false;
+      if (e.code === 'NO_SESSION') return openProfiles();
+      oops(e);
+    }
+  }
+  function openSaved(g) {
+    S.viewing = g;
+    S.gig = { concert: g.concert, role: g.role, start: g.days[0].date };
+    S.days = g.days.length;
+    S.entries = g.days.map(d => {
+      const a = d.tin ? to12(d.tin) : { t: '', ap: 'AM' }, b = d.tout ? to12(d.tout) : { t: '', ap: 'PM' };
+      return { mode: d.mode, tin: d.tin, tout: d.tout, over24: !!d.over24, inT: a.t, outT: b.t, inAp: a.ap, outAp: b.ap };
+    });
+    openResult();
+  }
   $('sub').onclick = async () => {
-    try { await navigator.clipboard.writeText(summary); toast('내역을 복사했어요'); }
-    catch { toast('복사하지 못했어요. 다시 눌러주세요'); }
+    if (!S.viewing || !confirm(`'${S.viewing.concert}' 기록을 삭제할까요?`)) return;
+    try { await api.deleteGig(S.viewing.id); toast('삭제했어요'); openHome(); } catch (e) { oops(e); }
   };
 
   // ---------- 네비게이션 ----------
-  function reset() { S.entries = []; S.days = 5; S.dow = null; show('days'); renderDays(); }
   $('cta').onclick = () => {
-    if (S.step === 'days') startDays();
-    else if (S.step === 'day') nextDay();
-    else reset();
+    if ($('cta').disabled) return;
+    ({
+      newprofile: submitNewProfile,
+      pin: submitPin,
+      home: newGig,
+      gig: openDays,
+      days: startDays,
+      day: nextDay,
+      result: () => (S.viewing ? openHome() : save()),
+    }[S.step] || (() => {}))();
   };
   $('back').onclick = () => {
-    if (S.step === 'result') { S.cur = S.days - 1; openDay(); }
-    else if (S.step === 'day') {
-      if (S.fromResult) { S.fromResult = false; openResult(); }
-      else if (S.cur > 0) { S.cur--; openDay(); }
-      else { show('days'); renderDays(); }
+    switch (S.step) {
+      case 'newprofile': case 'pin': return openProfiles();
+      case 'gig': return openHome();
+      case 'days': return openGig();
+      case 'result':
+        if (S.viewing) return openHome();
+        S.cur = S.days - 1; return openDay();
+      case 'day':
+        if (S.fromResult) { S.fromResult = false; return openResult(); }
+        if (S.cur > 0) { S.cur--; return openDay(); }
+        return openDays();
     }
   };
   // 하루 화면에서 오른쪽으로 쓸면 이전으로 (빠르게 튕기면 짧게 밀어도 넘어간다)
@@ -611,10 +895,14 @@
   })();
 
   document.addEventListener('keydown', ev => {
-    if (ev.key === 'Enter' && !$('cta').disabled && S.step !== 'result') $('cta').click();
+    if (ev.key === 'Enter' && !$('cta').disabled && !$('ctaWrap').hidden && S.step !== 'result' && S.step !== 'home') $('cta').click();
   });
 
-  renderDays();
+  // 시작: 이 기기에서 들어가 있던 프로필이 있으면 바로 목록으로
+  (async () => {
+    S.profile = await api.currentProfile();
+    if (S.profile) openHome(); else openProfiles();
+  })();
 })();
 </script>
 </body>
