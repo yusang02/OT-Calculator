@@ -57,7 +57,7 @@
   async function createProfile(name, pin) {
     name = String(name || '').trim();
     if (!name) return fail('BAD_NAME', '이름을 입력해주세요');
-    if (!/^\d{6,}$/.test(pin)) return fail('BAD_PIN_FORMAT', 'PIN은 숫자 6자리 이상이에요');
+    if (!/^\d{4}$/.test(pin)) return fail('BAD_PIN_FORMAT', 'PIN은 숫자 4자리예요');
     const profiles = read(K.profiles, []);
     const salt = uid();
     const p = { id: uid(), name, salt, pinHash: await hash(pin, salt), tokens: [], createdAt: Date.now() };

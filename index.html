@@ -286,7 +286,7 @@
 만들어요</h1>
       <div class="form">
         <div class="field"><label for="npName">이름</label><input class="tx" type="text" id="npName" maxlength="20" autocomplete="off"></div>
-        <div class="field"><label for="npPin">PIN</label><input class="pin" type="password" id="npPin" inputmode="numeric" maxlength="12" autocomplete="new-password"><p class="note">숫자 6자리 이상</p><p class="err" id="npErr"></p></div>
+        <div class="field"><label for="npPin">PIN</label><input class="pin" type="password" id="npPin" inputmode="numeric" maxlength="4" autocomplete="new-password"><p class="note">숫자 4자리</p><p class="err" id="npErr"></p></div>
       </div>
     </section>
 
@@ -524,7 +524,7 @@
   }
   function renderNewProfile() {
     $('npPin').value = $('npPin').value.replace(/\D/g, '');
-    $('cta').disabled = !($('npName').value.trim() && /^\d{6,}$/.test($('npPin').value)) || S.busy;
+    $('cta').disabled = !($('npName').value.trim() && /^\d{4}$/.test($('npPin').value)) || S.busy;
   }
   $('npName').oninput = renderNewProfile;
   $('npPin').oninput = renderNewProfile;
@@ -550,7 +550,7 @@
   }
   function renderPin() {
     $('pin').value = $('pin').value.replace(/\D/g, '');
-    $('cta').disabled = !/^\d{6,}$/.test($('pin').value) || S.busy;
+    $('cta').disabled = !/^\d{4,}$/.test($('pin').value) || S.busy;
   }
   $('pin').oninput = () => { $('pinErr').textContent = ''; renderPin(); };
   async function submitPin() {
