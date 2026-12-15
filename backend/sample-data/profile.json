@@ -1,0 +1,6 @@
+{
+    "pk": {"S": "PROFILES"},
+    "sk": {"S": "p_yusang"},
+    "name": {"S": "Yusang"},
+    "createdAt": {"S": "2026-12-15T12:45:00+08:00"}
+}

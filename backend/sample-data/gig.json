@@ -1,0 +1,23 @@
+{
+    "pk": {"S": "p_yusang"},
+    "sk": {"S": "GIG#001"},
+    "concert": {"S": "K-Beauty Expo"},
+    "role": {"S": "Production - Stage"},
+    "days": {"L": [
+    {"M": {
+        "date": {"S": "2026-12-12"},
+        "mode": {"S": "time"},
+        "tin": {"S": "09:00"},
+        "tout": {"S": "20:30"},
+        "over24": {"BOOL": false}
+    }},
+    {"M": {
+        "date": {"S": "2026-12-13"},
+        "mode": {"S": "full"}
+    }}
+    ]},
+    "base": {"N": "900"},
+    "ot": {"N": "30"},
+    "total": {"N": "930"},
+    "createdAt": {"S": "2026-12-15T12:45:00+08:00"}
+}
