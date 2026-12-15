@@ -1,0 +1,17 @@
+service: otot
+frameworkVersion: '3'
+
+provider:
+  name: aws
+  runtime: python3.14
+  region: ap-southeast-1
+  stage: ${opt:stage, 'dev'}
+  profile: personal
+
+functions:
+  hello:
+    handler: functions/hello/handler.handler
+    events:
+      - http:
+          path: hello
+          method: get

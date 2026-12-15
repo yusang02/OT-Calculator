@@ -1,4 +1,4 @@
-service: ot-data
+service: otot-data
 frameworkVersion: '3'
 
 provider:
