@@ -262,10 +262,10 @@ main { flex: 1; padding: 28px 24px 180px; }
 
 /* 결과: 메모 */
 .memo { position: relative; }
-.memo .pen { position: absolute; left: 16px; top: 17px; color: var(--weak); pointer-events: none; transition: color .2s; }
+.memo .pen { position: absolute; left: 16px; top: 18px; color: var(--weak); pointer-events: none; transition: color .2s; }
 .memo:focus-within .pen { color: var(--blue); }
 .memo textarea {
-  display: block; width: 100%; min-height: 96px; resize: none; overflow: hidden;
+  display: block; width: 100%; resize: none; overflow: hidden;
   border: 2px solid transparent; border-radius: var(--r); background: var(--fill); color: var(--text);
   font: inherit; font-size: 16px; line-height: 1.6; padding: 14px 16px 14px 46px; outline: none;
   -webkit-appearance: none; appearance: none; transition: border-color .2s; color-scheme: light dark;

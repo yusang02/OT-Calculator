@@ -57,7 +57,7 @@ $('list').onclick = ev => {
 function fitMemo() {
   const m = $('memo');
   m.style.height = 'auto';
-  m.style.height = m.scrollHeight + 'px';
+  m.style.height = m.scrollHeight + m.offsetHeight - m.clientHeight + 'px';
 }
 $('memo').oninput = () => {
   S.gig.memo = $('memo').value;
