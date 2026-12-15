@@ -30,3 +30,10 @@ functions:
       - http:
           path: profiles
           method: get
+
+  list-gigs:
+    handler: functions/list-gigs/handler.handler
+    events:
+      - http:
+          path: profiles/{profileId}/gigs
+          method: get
