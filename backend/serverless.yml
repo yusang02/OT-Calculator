@@ -50,6 +50,11 @@ functions:
           path: profiles/{profileId}/gigs
           method: get
           cors: true
+          authorizer:
+            name: authorizer
+            type: token
+            identitySource: method.request.header.Authorization
+            resultTtlInSeconds: 300
 
   create-gig:
     handler: functions/create-gig/handler.handler
@@ -58,6 +63,11 @@ functions:
           path: profiles/{profileId}/gigs
           method: post
           cors: true
+          authorizer:
+            name: authorizer
+            type: token
+            identitySource: method.request.header.Authorization
+            resultTtlInSeconds: 300
 
   get-gig:
     handler: functions/get-gig/handler.handler
@@ -66,6 +76,11 @@ functions:
           path: profiles/{profileId}/gigs/{gigId}
           method: get
           cors: true
+          authorizer:
+            name: authorizer
+            type: token
+            identitySource: method.request.header.Authorization
+            resultTtlInSeconds: 300
 
   update-gig:
     handler: functions/update-gig/handler.handler
@@ -74,6 +89,11 @@ functions:
           path: profiles/{profileId}/gigs/{gigId}
           method: put
           cors: true
+          authorizer:
+            name: authorizer
+            type: token
+            identitySource: method.request.header.Authorization
+            resultTtlInSeconds: 300
 
   delete-gig:
     handler: functions/delete-gig/handler.handler
@@ -82,3 +102,38 @@ functions:
           path: profiles/{profileId}/gigs/{gigId}
           method: delete
           cors: true
+          authorizer:
+            name: authorizer
+            type: token
+            identitySource: method.request.header.Authorization
+            resultTtlInSeconds: 300
+
+  login:
+    handler: functions/login/handler.handler
+    events:
+      - http:
+          path: profiles/{profileId}/login
+          method: post
+          cors: true
+
+  authorizer:
+    handler: functions/authorizer/handler.handler
+
+resources:
+  Resources:
+    GatewayResponseDefault4XX:
+      Type: AWS::ApiGateway::GatewayResponse
+      Properties:
+        RestApiId: !Ref ApiGatewayRestApi
+        ResponseType: DEFAULT_4XX
+        ResponseParameters:
+          gatewayresponse.header.Access-Control-Allow-Origin: "'*'"
+          gatewayresponse.header.Access-Control-Allow-Headers: "'*'"
+    GatewayResponseDefault5XX:
+      Type: AWS::ApiGateway::GatewayResponse
+      Properties:
+        RestApiId: !Ref ApiGatewayRestApi
+        ResponseType: DEFAULT_5XX
+        ResponseParameters:
+          gatewayresponse.header.Access-Control-Allow-Origin: "'*'"
+          gatewayresponse.header.Access-Control-Allow-Headers: "'*'"

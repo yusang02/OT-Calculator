@@ -3,6 +3,7 @@ from boto3.dynamodb.conditions import Key
 from common.db import TABLE
 from common.gig import to_api
 from common.response import response
+from common.auth import require_owner
 
 
 def _first_date(item):
@@ -11,6 +12,11 @@ def _first_date(item):
 
 
 def handler(event, context):
+    denied = require_owner(event)
+    if denied: 
+        return denied
+    
+    
     profile_id = event["pathParameters"]["profileId"]
 
     items = []

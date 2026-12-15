@@ -4,9 +4,14 @@ from common.calc import calc_gig
 from common.db import TABLE
 from common.gig import check_gig_fields, clean_days, now, read_body, to_api
 from common.response import response
+from common.auth import require_owner
 
 
 def handler(event, context):
+    denied = require_owner(event)
+    if denied: 
+        return denied
+    
     profile_id = event["pathParameters"]["profileId"]
     body = read_body(event)
     if body is None:
