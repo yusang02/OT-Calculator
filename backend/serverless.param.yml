@@ -1,7 +1,0 @@
-dev:
-  stagePrefix: dev_
-  deletionPolicy: Delete
-
-prod:
-  stagePrefix: prod_
-  deletionPolicy: Retain

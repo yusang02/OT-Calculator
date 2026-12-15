@@ -5,8 +5,16 @@ provider:
   name: aws
   runtime: python3.14
   region: ap-southeast-1
-  stage: ${opt:stage, 'dev'}
   profile: personal
+  environment:
+    TABLE_NAME: otot_main
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:Query
+          Resource: arn:aws:dynamodb:ap-southeast-1:*:table/otot_main
 
 functions:
   hello:
@@ -14,4 +22,11 @@ functions:
     events:
       - http:
           path: hello
+          method: get
+
+  list-profiles:
+    handler: functions/list-profiles/handler.handler
+    events:
+      - http:
+          path: profiles
           method: get
