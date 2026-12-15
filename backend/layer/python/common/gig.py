@@ -31,7 +31,7 @@ def read_body(event):
 
 
 def check_gig_fields(body, partial=False):
-    """concert, role, days 검사. 문제가 있으면 한국어 메시지, 없으면 None."""
+    """concert, role, days, memo 검사. 문제가 있으면 한국어 메시지, 없으면 None."""
     if not partial or "concert" in body:
         c = body.get("concert")
         if not isinstance(c, str) or not c.strip():
@@ -49,6 +49,10 @@ def check_gig_fields(body, partial=False):
                 return "각 날짜에 date가 있어야 해요."
             if d.get("mode") not in (None, "", "full", "half", "time"):
                 return "mode는 full, half, time 중 하나여야 해요."
-    if partial and not any(k in body for k in ("concert", "role", "days")):
-        return "바꿀 칸(concert, role, days)이 없어요."
+    if "memo" in body:
+        m = body["memo"]
+        if not isinstance(m, str) or len(m) > 1000:
+            return "메모는 1000자 이하 글자여야 해요."
+    if partial and not any(k in body for k in ("concert", "role", "days", "memo")):
+        return "바꿀 칸(concert, role, days, memo)이 없어요."
     return None
