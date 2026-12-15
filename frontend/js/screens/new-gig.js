@@ -6,7 +6,7 @@ import { $, esc, show, setBar, roll, band } from '../ui.js';
 import { openDay } from './day.js';
 
 export function newGig() {
-  S.gig = { concert: '', role: '', custom: false, start: today() };
+  S.gig = { concert: '', role: '', custom: false, start: today(), memo: '' };
   S.entries = []; S.days = 5; S.viewing = null; S.fromResult = false;
   openGig();
 }

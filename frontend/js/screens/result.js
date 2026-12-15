@@ -42,6 +42,9 @@ export function openResult() {
   clearTimeout(S.peakT);
   if (ot > 0) S.peakT = setTimeout(() => replay($('otRow'), 'peak'), rollMs + 150);
 
+  $('memo').value = S.gig.memo || '';
+  memoMode(!!$('memo').value);
+
   // 저장한 일: 고친 게 있으면 저장, 안 적은 날이 남았으면 이어서 적기
   $('cta').textContent = !v || S.dirty ? '저장' : filled < S.days ? '이어서 적기' : '목록으로';
   $('cta').disabled = false;
@@ -50,6 +53,23 @@ $('list').onclick = ev => {
   const b = ev.target.closest('.day'); if (!b) return;
   S.cur = +b.dataset.i; S.fromResult = true; openDay();
 };
+// 메모: 글이 늘면 칸도 같이 늘린다. 저장한 일에서 고치면 버튼이 '저장'으로 바뀐다
+function fitMemo() {
+  const m = $('memo');
+  m.style.height = 'auto';
+  m.style.height = m.scrollHeight + m.offsetHeight - m.clientHeight + 'px';
+}
+function memoMode(open) {
+  $('memo').hidden = !open; $('memoAdd').hidden = open;
+  if (open) fitMemo();
+}
+$('memoAdd').onclick = () => { memoMode(true); $('memo').focus(); };
+$('memo').onblur = () => { if (!$('memo').value.trim()) memoMode(false); };
+$('memo').oninput = () => {
+  S.gig.memo = $('memo').value;
+  fitMemo();
+  if (S.viewing && !S.dirty) { S.dirty = true; $('cta').textContent = '저장'; }
+};
 // 다 적지 않아도 저장한다. 안 적은 날은 mode 없이 남겨 두고 나중에 이어서 적는다
 export async function save() {
   if (S.busy) return;
@@ -57,7 +77,7 @@ export async function save() {
   const { rs, base, ot } = totals(S.entries);
   const days = S.entries.map((e, i) => rs[i] ? { date: dateOf(i), mode: e.mode, tin: e.tin, tout: e.tout, over24: !!e.over24 } : { date: dateOf(i), mode: null });
   try {
-    const data = { concert: S.gig.concert, role: S.gig.role, days, base, ot, total: base + ot };
+    const data = { concert: S.gig.concert, role: S.gig.role, memo: S.gig.memo || '', days, base, ot, total: base + ot };
     const saved = S.viewing ? await api.updateGig(S.viewing.id, data) : await api.createGig(data);
     S.dirty = false;
     S.busy = false;
@@ -70,7 +90,7 @@ export async function save() {
 }
 export function openSaved(g) {
   S.viewing = g; S.dirty = false; S.fromResult = false;
-  S.gig = { concert: g.concert, role: g.role, start: g.days[0].date };
+  S.gig = { concert: g.concert, role: g.role, start: g.days[0].date, memo: g.memo || '' };
   S.days = g.days.length;
   S.entries = g.days.map(d => {
     if (!d.mode) return null;

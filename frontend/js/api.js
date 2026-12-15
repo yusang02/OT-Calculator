@@ -6,7 +6,8 @@
 - 보호 API가 401을 주면(token 없음/만료) 저장된 token을 지우고 code 'NO_SESSION'으로 throw → 화면이 프로필 고르기로 간다.
 - 그 밖의 실패는 서버가 준 message(한국어)를 담아 throw한다.
 
-Gig 형태: { id, concert, role, days: [{ date, mode, tin, tout, over24 }], base, ot, total, createdAt }
+Gig 형태: { id, concert, role, memo, days: [{ date, mode, tin, tout, over24 }], base, ot, total, createdAt }
+memo는 선택(없으면 '')이고 공연 전체에 하나만 둔다.
 base/ot/total은 서버가 계산한 값을 그대로 쓴다.
 */
 import { API_BASE } from './config.js';
@@ -70,6 +71,7 @@ const gigPath = (profileId, gigId) => `/profiles/${encodeURIComponent(profileId)
 const gigBody = gig => ({
   concert: String(gig.concert || '').trim(),
   role: String(gig.role || '').trim(),
+  memo: String(gig.memo || '').trim(),
   days: gig.days.map(d => ({ date: d.date, mode: d.mode || null, tin: d.tin || '', tout: d.tout || '', over24: !!d.over24 })),
 });
 
