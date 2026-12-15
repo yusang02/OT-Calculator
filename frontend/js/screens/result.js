@@ -61,6 +61,7 @@ function fitMemo() {
 }
 function memoMode(open) {
   $('memo').hidden = !open; $('memoAdd').hidden = open;
+  $('memo').parentNode.classList.toggle('open', open);
   if (open) fitMemo();
 }
 $('memoAdd').onclick = () => { memoMode(true); $('memo').focus(); };

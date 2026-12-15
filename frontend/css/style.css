@@ -260,13 +260,15 @@ main { flex: 1; padding: 28px 24px 180px; }
 
 @media (prefers-reduced-motion: reduce) { .gig.in, .gig.new { animation: none; } }
 
-/* 결과: 메모. 비어 있으면 "+ 메모 추가"만 보이고, 누르면 입력 칸이 열린다 */
+/* 결과: 메모. 비어 있으면 작은 회색 "메모" + "+ 메모 추가"만 보이고,
+   열리면 일차 행처럼 굵은 "메모" 제목 아래 회색 글로 바뀐다 (상자 없음) */
 .memo .cap { font-size: 14px; color: var(--sub); font-weight: 500; margin-bottom: 10px; }
+.memo.open .cap { font-size: 16px; font-weight: 600; color: var(--text); margin: 14px 0 0; }
 .memo .add { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 0; border: none; background: none; color: var(--blue); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; text-align: left; }
 .memo .add .plus { font-size: 20px; line-height: 1; }
 .memo .add[hidden], .memo textarea[hidden] { display: none; }
 .memo textarea {
-  display: block; width: 100%; resize: none; overflow: hidden; border: none; border-radius: var(--r);
-  background: var(--fill); color: var(--text); font: inherit; font-size: 16px; line-height: 1.6;
-  padding: 14px 16px; outline: none; -webkit-appearance: none; appearance: none; color-scheme: light dark;
+  display: block; width: 100%; resize: none; overflow: hidden; border: none; background: none;
+  color: var(--sub); font: inherit; font-size: 15px; line-height: 1.6;
+  padding: 4px 0 14px; outline: none; -webkit-appearance: none; appearance: none; color-scheme: light dark;
 }
