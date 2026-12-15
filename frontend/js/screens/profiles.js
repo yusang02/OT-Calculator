@@ -8,7 +8,17 @@ const AVATAR = ['#3182f6', '#00b386', '#f59f00', '#8b5cf6', '#f0597a', '#14b8c4'
 
 export async function openProfiles() {
   S.profile = null;
-  const list = await api.listProfiles();
+  let list;
+  try { list = await api.listProfiles(); } catch (e) {
+    // 서버에 못 닿으면 빈 화면에 멈추지 않고 이유와 다시 시도 버튼을 보여준다
+    show('profiles');
+    $('profiles').innerHTML = `
+      <div class="pf-err">
+        <p>${esc(e.message || '프로필을 불러오지 못했어요')}</p>
+        <button id="retryProfiles">다시 시도</button>
+      </div>`;
+    return;
+  }
   show('profiles');
   $('profiles').innerHTML = list.map((p, i) => `
     <button class="pf" data-id="${esc(p.id)}" data-name="${esc(p.name)}">
@@ -18,6 +28,7 @@ export async function openProfiles() {
     <button class="pf add" id="addProfile"><span class="av">+</span><span class="nm">새 프로필</span></button>`;
 }
 $('profiles').onclick = async ev => {
+  if (ev.target.closest('#retryProfiles')) return openProfiles();
   const b = ev.target.closest('.pf'); if (!b) return;
   if (b.id === 'addProfile') return openNewProfile();
   const p = { id: b.dataset.id, name: b.dataset.name };
