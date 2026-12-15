@@ -8,28 +8,40 @@ provider:
   profile: personal
   environment:
     TABLE_NAME: otot_main
+  layers:
+    - ${cf:otot-layer-dev.CommonLambdaLayerQualifiedArn}
   iam:
     role:
       statements:
         - Effect: Allow
           Action:
             - dynamodb:Query
+            - dynamodb:GetItem
+            - dynamodb:PutItem
+            - dynamodb:DeleteItem
           Resource: arn:aws:dynamodb:ap-southeast-1:*:table/otot_main
 
-functions:
-  hello:
-    handler: functions/hello/handler.handler
-    events:
-      - http:
-          path: hello
-          method: get
+package:
+  patterns:
+    - '!./**'
+    - 'functions/**'
 
+functions:
   list-profiles:
     handler: functions/list-profiles/handler.handler
     events:
       - http:
           path: profiles
           method: get
+          cors: true
+
+  create-profile:
+    handler: functions/create-profile/handler.handler
+    events:
+      - http:
+          path: profiles
+          method: post
+          cors: true
 
   list-gigs:
     handler: functions/list-gigs/handler.handler
@@ -37,3 +49,36 @@ functions:
       - http:
           path: profiles/{profileId}/gigs
           method: get
+          cors: true
+
+  create-gig:
+    handler: functions/create-gig/handler.handler
+    events:
+      - http:
+          path: profiles/{profileId}/gigs
+          method: post
+          cors: true
+
+  get-gig:
+    handler: functions/get-gig/handler.handler
+    events:
+      - http:
+          path: profiles/{profileId}/gigs/{gigId}
+          method: get
+          cors: true
+
+  update-gig:
+    handler: functions/update-gig/handler.handler
+    events:
+      - http:
+          path: profiles/{profileId}/gigs/{gigId}
+          method: put
+          cors: true
+
+  delete-gig:
+    handler: functions/delete-gig/handler.handler
+    events:
+      - http:
+          path: profiles/{profileId}/gigs/{gigId}
+          method: delete
+          cors: true

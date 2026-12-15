@@ -1,0 +1,14 @@
+service: otot-layer
+frameworkVersion: '3'
+
+provider:
+  name: aws
+  region: ap-southeast-1
+  profile: personal
+
+layers:
+  common:
+    path: layer
+    name: otot-common
+    compatibleRuntimes:
+      - python3.14

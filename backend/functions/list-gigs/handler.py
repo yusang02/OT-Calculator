@@ -1,33 +1,26 @@
-import json
-import os
-
-import boto3
 from boto3.dynamodb.conditions import Key
 
-TABLE = boto3.resource("dynamodb").Table(os.environ["TABLE_NAME"])
+from common.db import TABLE
+from common.gig import to_api
+from common.response import response
+
+
+def _first_date(item):
+    dates = [d.get("date", "") for d in item.get("days", [])]
+    return min(dates) if dates else ""
 
 
 def handler(event, context):
     profile_id = event["pathParameters"]["profileId"]
 
-    result = TABLE.query(
-        KeyConditionExpression=Key("pk").eq(profile_id) & Key("sk").begins_with("GIG#")
-    )
+    items = []
+    kwargs = {"KeyConditionExpression": Key("pk").eq(profile_id) & Key("sk").begins_with("GIG#")}
+    while True:
+        result = TABLE.query(**kwargs)
+        items += result["Items"]
+        if "LastEvaluatedKey" not in result:
+            break
+        kwargs["ExclusiveStartKey"] = result["LastEvaluatedKey"]
 
-    gigs = []
-    for item in result["Items"]:
-        gigs.append({
-            "id": item["sk"].replace("GIG#", ""),
-            "concert": item["concert"],
-            "role": item["role"],
-            "days": item["days"],
-            "base": int(item["base"]),
-            "ot": int(item["ot"]),
-            "total": int(item["total"]),
-            "createdAt": item["createdAt"],
-        })
-
-    return {
-        "statusCode": 200,
-        "body": json.dumps(gigs)
-    }
+    items.sort(key=lambda i: (_first_date(i), i.get("createdAt", "")), reverse=True)
+    return response(200, [to_api(i) for i in items])
