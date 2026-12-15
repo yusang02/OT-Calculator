@@ -43,7 +43,7 @@ export function openResult() {
   if (ot > 0) S.peakT = setTimeout(() => replay($('otRow'), 'peak'), rollMs + 150);
 
   $('memo').value = S.gig.memo || '';
-  fitMemo();
+  memoMode(!!$('memo').value);
 
   // 저장한 일: 고친 게 있으면 저장, 안 적은 날이 남았으면 이어서 적기
   $('cta').textContent = !v || S.dirty ? '저장' : filled < S.days ? '이어서 적기' : '목록으로';
@@ -59,6 +59,12 @@ function fitMemo() {
   m.style.height = 'auto';
   m.style.height = m.scrollHeight + m.offsetHeight - m.clientHeight + 'px';
 }
+function memoMode(open) {
+  $('memo').hidden = !open; $('memoAdd').hidden = open;
+  if (open) fitMemo();
+}
+$('memoAdd').onclick = () => { memoMode(true); $('memo').focus(); };
+$('memo').onblur = () => { if (!$('memo').value.trim()) memoMode(false); };
 $('memo').oninput = () => {
   S.gig.memo = $('memo').value;
   fitMemo();
