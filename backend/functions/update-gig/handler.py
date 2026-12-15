@@ -28,6 +28,8 @@ def handler(event, context):
         item["role"] = body["role"].strip()
     if "days" in body:
         item["days"] = clean_days(body["days"])
+    if "memo" in body:
+        item["memo"] = (body["memo"] or "").strip()
 
     item.update(calc_gig(item["days"]))
     item["updatedAt"] = now()

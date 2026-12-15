@@ -26,6 +26,7 @@ def handler(event, context):
         "sk": "GIG#" + uuid.uuid4().hex[:8],
         "concert": body["concert"].strip(),
         "role": body["role"].strip(),
+        "memo": (body.get("memo") or "").strip(),
         "days": days,
         **calc_gig(days),
         "createdAt": now(),
