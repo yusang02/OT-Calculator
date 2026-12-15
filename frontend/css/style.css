@@ -211,6 +211,9 @@ main { flex: 1; padding: 28px 24px 180px; }
 .pf .nm { font-size: 15px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pf.add .av { background: var(--fill); color: var(--sub); font-size: 40px; font-weight: 300; }
 .pf.add .nm { color: var(--sub); font-weight: 500; }
+.pf-err { text-align: center; color: var(--sub); font-size: 15px; }
+.pf-err button { margin-top: 16px; padding: 10px 20px; border: none; border-radius: 999px; background: var(--fill); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.pf-err button:active { background: var(--line); }
 
 /* 글자 입력칸 */
 .form .field { margin-top: 32px; }
