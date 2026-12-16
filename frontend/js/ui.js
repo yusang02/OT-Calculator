@@ -59,7 +59,7 @@ export function show(step) {
   $('switch').hidden = step !== 'home';
   $('sub').hidden = !((step === 'result' && S.viewing) || step === 'day');
   $('sub').textContent = step === 'day' ? '여기까지 저장' : '삭제';
-  $('ctaWrap').hidden = step === 'profiles' || step === 'settings';
+  $('ctaWrap').hidden = step === 'profiles' || step === 'settings' || step === 'loading';
   $('cta').classList.toggle('danger', step === 'delprofile');
   $('barWrap').classList.toggle('off', !(FLOW.includes(step) || (step === 'result' && !S.viewing)));
   $('cta').disabled = false;

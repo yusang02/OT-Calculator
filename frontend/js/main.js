@@ -46,7 +46,7 @@ $('back').onclick = () => {
   switch (S.step) {
     case 'home': return api.leaveProfile().then(openProfiles);  // 목록에서 뒤로: 프로필 고르기로
     case 'newprofile': case 'pin': return openProfiles();
-    case 'gig': case 'settings': return openHome();
+    case 'gig': case 'settings': case 'loading': return openHome();
     case 'rename': case 'delprofile': return openSettings();
     case 'days': return openGig();
     case 'result':

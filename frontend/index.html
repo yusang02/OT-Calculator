@@ -151,6 +151,23 @@
       <p class="hint">풀타임은 10시간, 하프타임은 5시간으로 계산해요</p>
     </section>
 
+    <!-- 저장한 일을 서버에서 받는 동안: 결과 화면과 같은 배치의 빈 모양 -->
+    <section class="screen" id="s-loading" aria-busy="true" aria-label="불러오는 중">
+      <i class="sk" style="width:52%;height:20px;margin-top:4px"></i>
+      <i class="sk" style="width:46%;height:38px;margin-top:16px;border-radius:10px"></i>
+      <i class="sk" style="width:30%;height:16px;margin-top:18px"></i>
+      <div style="margin-top:18px"><i class="sk" style="width:42%;height:16px"></i><i class="sk" style="width:28%;height:16px;margin-top:10px"></i></div>
+      <div class="rows">
+        <div class="row"><i class="sk" style="width:64px"></i><i class="sk" style="width:86px"></i></div>
+        <div class="row"><i class="sk" style="width:56px"></i><i class="sk" style="width:64px"></i></div>
+        <div class="row"><i class="sk" style="width:64px"></i><i class="sk" style="width:96px"></i></div>
+        <div class="row"><i class="sk" style="width:56px"></i><i class="sk" style="width:92px"></i></div>
+        <div class="row"><i class="sk" style="width:56px"></i><i class="sk" style="width:80px"></i></div>
+      </div>
+      <div class="sep"></div>
+      <div id="skDays"></div>
+    </section>
+
     <!-- 3. 결과 -->
     <section class="screen" id="s-result">
       <div class="eyerow"><p class="eyebrow" id="resEyebrow"></p><button class="fix" id="infoEdit" hidden>수정</button></div>
