@@ -5,6 +5,19 @@ import { rm } from './calc.js';
 export const $ = id => document.getElementById(id);
 export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+// ---------- 불러오기 ----------
+// 빠르면 빈 모양(skeleton) 없이 바로 보여 주고, 느릴 때만 보여 준다. 깜빡임을 막는 흔한 방법:
+// 300ms 안에 오면 skeleton을 아예 안 띄우고, 한 번 띄웠으면 최소 400ms는 둔다.
+export async function loading(promise, showSkeleton, { delay = 300, min = 400 } = {}) {
+  let shownAt = 0;
+  const t = setTimeout(() => { shownAt = Date.now(); showSkeleton(); }, delay);
+  try { return await promise; }
+  finally {
+    clearTimeout(t);
+    if (shownAt) { const wait = min - (Date.now() - shownAt); if (wait > 0) await new Promise(r => setTimeout(r, wait)); }
+  }
+}
+
 // ---------- 모션 ----------
 export const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COL = '<span class="col">' + [...'0123456789'].map(d => `<span>${d}</span>`).join('') + '</span>';
