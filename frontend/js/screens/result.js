@@ -44,6 +44,7 @@ export function openResult() {
 
   $('memo').value = S.gig.memo || '';
   memoMode(!!$('memo').value);
+  gotMode();
 
   // 저장한 일: 고친 게 있으면 저장, 안 적은 날이 남았으면 이어서 적기
   $('cta').textContent = !v || S.dirty ? '저장' : filled < S.days ? '이어서 적기' : '목록으로';
@@ -71,6 +72,37 @@ $('memo').oninput = () => {
   fitMemo();
   if (S.viewing && !S.dirty) { S.dirty = true; $('cta').textContent = '저장'; }
 };
+// 실제 받은 금액: 비어 있으면 "+ 받은 금액 입력", 적었으면 금액만 굵게. 누르면 숫자 키패드로 고친다.
+// 예상 금액과의 차이는 보여 주지 않는다
+const hasGot = () => S.gig.receivedAmount != null;
+function gotMode(edit) {
+  $('gotAdd').hidden = edit || hasGot();
+  $('gotVal').hidden = edit || !hasGot();
+  $('gotEdit').hidden = !edit;
+  if (hasGot()) $('gotNum').textContent = rm(S.gig.receivedAmount);
+  if (edit) {
+    $('gotIn').value = hasGot() ? String(S.gig.receivedAmount) : '';
+    $('gotIn').focus();
+  }
+}
+// "1,234.50" "RM 1234" 같이 적어도 숫자만 읽는다. 비우면 받은 금액을 지운다
+function readGot(v) {
+  v = String(v).replace(/[^\d.]/g, '');
+  if (!v) return null;
+  const n = Math.round(parseFloat(v) * 100) / 100;
+  return isFinite(n) ? n : null;
+}
+$('gotAdd').onclick = $('gotVal').onclick = () => gotMode(true);
+$('gotIn').onkeydown = ev => { if (ev.key === 'Enter') $('gotIn').blur(); if (ev.key === 'Escape') { ev.preventDefault(); gotMode(false); } };
+$('gotIn').onblur = () => {
+  if ($('gotEdit').hidden) return;
+  const n = readGot($('gotIn').value);
+  if (n !== (S.gig.receivedAmount ?? null)) {
+    S.gig.receivedAmount = n;
+    if (S.viewing && !S.dirty) { S.dirty = true; $('cta').textContent = '저장'; }
+  }
+  gotMode(false);
+};
 // 다 적지 않아도 저장한다. 안 적은 날은 mode 없이 남겨 두고 나중에 이어서 적는다
 export async function save() {
   if (S.busy) return;
@@ -78,7 +110,7 @@ export async function save() {
   const { rs, base, ot } = totals(S.entries);
   const days = S.entries.map((e, i) => rs[i] ? { date: dateOf(i), mode: e.mode, tin: e.tin, tout: e.tout, over24: !!e.over24 } : { date: dateOf(i), mode: null });
   try {
-    const data = { concert: S.gig.concert, role: S.gig.role, memo: S.gig.memo || '', days, base, ot, total: base + ot };
+    const data = { concert: S.gig.concert, role: S.gig.role, memo: S.gig.memo || '', receivedAmount: S.gig.receivedAmount ?? null, days, base, ot, total: base + ot };
     const saved = S.viewing ? await api.updateGig(S.viewing.id, data) : await api.createGig(data);
     S.dirty = false;
     S.busy = false;
@@ -91,7 +123,7 @@ export async function save() {
 }
 export function openSaved(g) {
   S.viewing = g; S.dirty = false; S.fromResult = false;
-  S.gig = { concert: g.concert, role: g.role, start: g.days[0].date, memo: g.memo || '' };
+  S.gig = { concert: g.concert, role: g.role, start: g.days[0].date, memo: g.memo || '', receivedAmount: g.receivedAmount ?? null };
   S.days = g.days.length;
   S.entries = g.days.map(d => {
     if (!d.mode) return null;
