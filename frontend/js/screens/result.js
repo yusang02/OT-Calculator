@@ -7,6 +7,7 @@ import { openHome } from './home.js';
 import { openProfiles } from './profiles.js';
 import { openDay } from './day.js';
 import { editGig } from './new-gig.js';
+import { getRate, won } from '../fx.js';
 
 export function openResult() {
   const { rs, filled, base, ot, otMin, mins } = totals(S.entries);
@@ -82,6 +83,7 @@ function gotMode(edit) {
   $('gotVal').hidden = edit || !hasGot();
   $('gotEdit').hidden = !edit;
   if (hasGot()) $('gotNum').textContent = rm(S.gig.receivedAmount);
+  showKrw();
   if (edit) {
     $('gotIn').value = hasGot() ? String(S.gig.receivedAmount) : '';
     $('gotIn').focus();
@@ -105,6 +107,31 @@ $('gotIn').onblur = () => {
   }
   gotMode(false);
 };
+// 원화 환산: 받은 금액이 있으면 그 금액, 없으면 예상 총액. 환율을 못 받으면 줄을 숨긴다
+const krwAmount = () => hasGot() ? S.gig.receivedAmount : (t => t.base + t.ot)(totals(S.entries));
+async function showKrw() {
+  const amt = krwAmount();
+  krwTip(false);
+  const fx = amt > 0 ? await getRate() : null;
+  if (krwAmount() !== amt) return; // 기다리는 사이 금액이 바뀌었으면 그 뒤 호출에 맡긴다
+  $('krwRow').hidden = !fx;
+  if (!fx) return;
+  $('krw').textContent = won(amt * fx.rate);
+  const [, m, d] = (fx.date || '').split('-');
+  $('krwTip').innerHTML = `<b class="num">1 RM = ₩${Math.round(fx.rate).toLocaleString('ko-KR')}</b>` + (m ? `<br>${+m}/${+d} 기준` : '');
+}
+// ⓘ 누르면 적용한 환율을 작은 말풍선으로. 다른 곳을 누르면 닫힌다
+function krwTip(open) {
+  $('krwTip').hidden = !open;
+  $('krwInfo').setAttribute('aria-expanded', open);
+  if (open) {
+    // 말풍선 꼬리를 아이콘 가운데에 맞춘다
+    const i = $('krwInfo').getBoundingClientRect(), t = $('krwTip').getBoundingClientRect();
+    $('krwTip').style.setProperty('--tip-x', (i.left + i.width / 2 - t.left - 6) + 'px');
+  }
+}
+$('krwInfo').onclick = ev => { ev.stopPropagation(); krwTip($('krwTip').hidden); };
+document.addEventListener('click', ev => { if (!$('krwTip').hidden && !ev.target.closest('#krwTip')) krwTip(false); });
 // 다 적지 않아도 저장한다. 안 적은 날은 mode 없이 남겨 두고 나중에 이어서 적는다
 export async function save() {
   if (S.busy) return;
