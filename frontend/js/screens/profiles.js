@@ -1,7 +1,7 @@
 // 프로필 고르기, 새 프로필, PIN
 import * as api from '../api.js';
 import { S } from '../state.js';
-import { $, esc, show, band, avatarColor, initial } from '../ui.js';
+import { $, esc, show, band, busy, showError, avatarColor, initial } from '../ui.js';
 import { openHome } from './home.js';
 
 export async function openProfiles() {
@@ -10,11 +10,7 @@ export async function openProfiles() {
   try { list = await api.listProfiles(); } catch (e) {
     // 서버에 못 닿으면 빈 화면에 멈추지 않고 이유와 다시 시도 버튼을 보여준다
     show('profiles');
-    $('profiles').innerHTML = `
-      <div class="pf-err">
-        <p>${esc(e.message || '프로필을 불러오지 못했어요')}</p>
-        <button id="retryProfiles">다시 시도</button>
-      </div>`;
+    showError($('profiles'), e, openProfiles);
     return;
   }
   show('profiles');
@@ -26,7 +22,6 @@ export async function openProfiles() {
     <button class="pf add" id="addProfile"><span class="av">+</span><span class="nm">새 프로필</span></button>`;
 }
 $('profiles').onclick = async ev => {
-  if (ev.target.closest('#retryProfiles')) return openProfiles();
   const b = ev.target.closest('.pf'); if (!b) return;
   if (b.id === 'addProfile') return openNewProfile();
   const p = { id: b.dataset.id, name: b.dataset.name };
@@ -51,12 +46,12 @@ $('npName').oninput = renderNewProfile;
 $('npPin').oninput = renderNewProfile;
 export async function submitNewProfile() {
   if (S.busy) return;
-  S.busy = true; renderNewProfile();
+  S.busy = true; renderNewProfile(); busy($('cta'));
   try {
     const { profile } = await api.createProfile($('npName').value, $('npPin').value);
     S.profile = profile; openHome();
   } catch (e) { $('npErr').textContent = e.message; }
-  S.busy = false; if (S.step === 'newprofile') renderNewProfile();
+  S.busy = false; if (S.step === 'newprofile') { busy(null); renderNewProfile(); }
 }
 
 // PIN은 이 기기에서 처음 한 번만 묻는다
@@ -76,7 +71,7 @@ function renderPin() {
 $('pin').oninput = () => { $('pinErr').textContent = ''; renderPin(); };
 export async function submitPin() {
   if (S.busy) return;
-  S.busy = true; renderPin();
+  S.busy = true; renderPin(); busy($('cta'));
   try {
     const { profile } = await api.verifyPin(S.pinFor.id, $('pin').value);
     S.profile = profile; S.busy = false; return openHome();
@@ -85,5 +80,5 @@ export async function submitPin() {
     $('pin').value = '';
     band($('pin'), 1); band($('pin'), -1);
   }
-  S.busy = false; renderPin(); $('pin').focus();
+  S.busy = false; busy(null); renderPin(); $('pin').focus();
 }

@@ -19,5 +19,8 @@ function applyBarColor() {
     const own = m.media.includes('dark') ? 'dark' : 'light';
     m.content = BG[t === 'system' ? own : t];
   });
+  // 아이폰 홈 화면 앱의 상태 표시줄(다음에 열 때 적용)
+  const bar = document.getElementById('iosBar');
+  if (bar) bar.content = (t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) ? 'black' : 'default';
 }
 applyBarColor();

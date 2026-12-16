@@ -2,7 +2,7 @@
 import * as api from '../api.js';
 import { S } from '../state.js';
 import { pd, dow, ym, rm, left } from '../calc.js';
-import { $, esc, show, oops, loading } from '../ui.js';
+import { $, esc, show, oops, loading, showError } from '../ui.js';
 import { openProfiles } from './profiles.js';
 import { openSaved } from './result.js';
 
@@ -17,7 +17,13 @@ export async function openHome(justSaved) {
   const first = homeFor !== who;
   if (first) { homeFor = who; byId = new Map(); $('homeList').innerHTML = ''; }
   let gigs;
-  try { gigs = await (first ? loading(api.listGigs(), () => { if (S.step === 'home') $('homeList').innerHTML = skGigs(); }) : api.listGigs()); } catch (e) { if (e.code === 'NO_SESSION') return openProfiles(); return oops(e); }
+  try { gigs = await (first ? loading(api.listGigs(), () => { if (S.step === 'home') $('homeList').innerHTML = skGigs(); }) : api.listGigs()); } catch (e) {
+    if (e.code === 'NO_SESSION') return openProfiles();
+    if (S.step !== 'home') return;
+    // 처음 받는 목록이 실패하면 빈 화면 대신 오류 화면. 이미 목록이 있으면 그대로 두고 짧게 알린다
+    if (first) { homeFor = null; return showError($('homeList'), e, () => openHome()); }
+    return oops(e);
+  }
   if (S.step !== 'home') return;  // 받는 사이 다른 화면으로 갔으면 그리지 않는다
   if (!gigs.length) { $('homeList').innerHTML = '<p class="empty">아직 저장한 일이 없어요</p>'; return; }
   byId = new Map(gigs.map(g => [g.id, g]));

@@ -36,7 +36,7 @@ $('sub').onclick = async () => {
   if (S.step === 'day') {
     const e = entry();
     if (!e.mode || !calc(e)) S.entries[S.cur] = null;  // 덜 적은 오늘은 비워 둔다
-    return save();
+    return save($('sub'));
   }
   return removeViewing();
 };
@@ -71,3 +71,8 @@ document.addEventListener('keydown', ev => {
   S.profile = await api.currentProfile();
   if (S.profile) openHome(); else openProfiles();
 })();
+
+// 홈 화면에 추가한 앱이 인터넷 없이도 열리게 (sw.js). https나 내 컴퓨터(localhost)에서만 된다
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}

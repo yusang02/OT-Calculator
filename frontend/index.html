@@ -6,11 +6,25 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#17171c" media="(prefers-color-scheme: dark)">
 <title>OTOT</title>
+<!-- 홈 화면에 추가(PWA): 아이콘을 달고 주소창 없이 앱처럼 열린다. 아이폰은 Safari 공유 → 홈 화면에 추가 -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="OTOT">
+<meta name="apple-mobile-web-app-status-bar-style" content="default" id="iosBar">
 <script>
   // 화면 모드(라이트/다크/시스템)를 그리기 전에 적용해서 깜빡이지 않게 한다. 바꾸는 곳: js/theme.js
-  (function () { var t = localStorage.getItem('otot.theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; })();
+  (function () {
+    var t = localStorage.getItem('otot.theme');
+    if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    // 아이폰 홈 화면 앱의 상태 표시줄: 다크면 검은 바탕·흰 글자 (앱을 열 때 정해진다)
+    var dark = t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+    if (dark) document.getElementById('iosBar').content = 'black';
+  })();
 </script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="css/style.css">
 <script type="module" src="js/main.js"></script>
 </head>

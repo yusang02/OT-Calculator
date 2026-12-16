@@ -2,7 +2,7 @@
 // 이름 바꾸기, 프로필 색, 화면 모드, 로그아웃, 프로필 삭제(PIN 다시 확인)
 import * as api from '../api.js';
 import { S } from '../state.js';
-import { $, show, band, replay, oops, AVATAR, avatarColor, initial } from '../ui.js';
+import { $, show, band, replay, oops, busy, AVATAR, avatarColor, initial } from '../ui.js';
 import { getTheme, setTheme } from '../theme.js';
 import { openProfiles } from './profiles.js';
 
@@ -75,7 +75,7 @@ function renderRename() {
 $('rnName').oninput = () => { $('rnErr').textContent = ''; renderRename(); };
 export async function submitRename() {
   if (S.busy) return;
-  S.busy = true; renderRename();
+  S.busy = true; renderRename(); busy($('cta'));
   try {
     S.profile = await api.updateProfile({ name: $('rnName').value });
     S.busy = false; return openSettings();
@@ -83,7 +83,7 @@ export async function submitRename() {
     if (e.code === 'NO_SESSION') { S.busy = false; return openProfiles(); }
     $('rnErr').textContent = e.message;
   }
-  S.busy = false; if (S.step === 'rename') renderRename();
+  S.busy = false; if (S.step === 'rename') { busy(null); renderRename(); }
 }
 
 // ---------- 로그아웃: 다음에 이 프로필로 들어올 때 PIN을 다시 묻는다 ----------
@@ -105,7 +105,7 @@ function renderDelete() {
 $('dpPin').oninput = () => { $('dpErr').textContent = ''; renderDelete(); };
 export async function submitDelete() {
   if (S.busy) return;
-  S.busy = true; renderDelete();
+  S.busy = true; renderDelete(); busy($('cta'));
   try {
     await api.deleteProfile($('dpPin').value);
     S.busy = false; return openProfiles();
@@ -115,6 +115,6 @@ export async function submitDelete() {
     $('dpPin').value = '';
     band($('dpPin'), 1);
   }
-  S.busy = false; renderDelete(); $('dpPin').focus();
+  S.busy = false; busy(null); renderDelete(); $('dpPin').focus();
 }
 
