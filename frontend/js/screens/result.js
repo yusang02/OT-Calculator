@@ -111,12 +111,27 @@ $('gotIn').onblur = () => {
 const krwAmount = () => hasGot() ? S.gig.receivedAmount : (t => t.base + t.ot)(totals(S.entries));
 async function showKrw() {
   const amt = krwAmount();
+  krwTip(false);
   const fx = amt > 0 ? await getRate() : null;
   if (krwAmount() !== amt) return; // 기다리는 사이 금액이 바뀌었으면 그 뒤 호출에 맡긴다
   $('krwRow').hidden = !fx;
   if (!fx) return;
   $('krw').textContent = won(amt * fx.rate);
+  const [, m, d] = (fx.date || '').split('-');
+  $('krwTip').innerHTML = `<b class="num">1 RM = ₩${Math.round(fx.rate).toLocaleString('ko-KR')}</b>` + (m ? `<br>${+m}월 ${+d}일 환율 기준` : '');
 }
+// ⓘ 누르면 적용한 환율을 작은 말풍선으로. 다른 곳을 누르면 닫힌다
+function krwTip(open) {
+  $('krwTip').hidden = !open;
+  $('krwInfo').setAttribute('aria-expanded', open);
+  if (open) {
+    // 말풍선 꼬리를 아이콘 가운데에 맞춘다
+    const i = $('krwInfo').getBoundingClientRect(), t = $('krwTip').getBoundingClientRect();
+    $('krwTip').style.setProperty('--tip-x', (t.right - (i.left + i.width / 2) - 6) + 'px');
+  }
+}
+$('krwInfo').onclick = ev => { ev.stopPropagation(); krwTip($('krwTip').hidden); };
+document.addEventListener('click', ev => { if (!$('krwTip').hidden && !ev.target.closest('#krwTip')) krwTip(false); });
 // 다 적지 않아도 저장한다. 안 적은 날은 mode 없이 남겨 두고 나중에 이어서 적는다
 export async function save() {
   if (S.busy) return;
