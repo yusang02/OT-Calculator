@@ -5,6 +5,7 @@ import time
 
 from common.db import TABLE
 from common.gig import now, read_body
+from common.profile import to_api_profile
 from common.response import response
 
 TOKEN_DAYS = 90
@@ -48,5 +49,5 @@ def handler(event, context):
     # ⑤ token 원본은 사용자에게만 줌
     return response(200, {
         "token": token,
-        "profile": {"id": profile_id, "name": profile["name"]},
+        "profile": to_api_profile(profile),
     })
