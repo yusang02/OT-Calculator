@@ -6,6 +6,8 @@
 - 보호 API가 401을 주면(token 없음/만료) 저장된 token을 지우고 code 'NO_SESSION'으로 throw → 화면이 프로필 고르기로 간다.
 - 그 밖의 실패는 서버가 준 message(한국어)를 담아 throw한다.
 
+Profile 형태: { id, name, color? }  color는 서버가 주면 쓰고, 없으면 화면이 id로 색을 정한다. 아바타 글자는 이름 첫 글자.
+
 Gig 형태: { id, concert, role, memo, days: [{ date, mode, tin, tout, over24 }], base, ot, total, createdAt }
 memo는 선택(없으면 '')이고 공연 전체에 하나만 둔다.
 base/ot/total은 서버가 계산한 값을 그대로 쓴다.
@@ -18,13 +20,22 @@ const read = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); re
 const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const fail = (code, message) => Promise.reject(Object.assign(new Error(message), { code }));
 const err = (code, message, status) => Object.assign(new Error(message), { code, status });
-const pub = p => ({ id: p.id, name: p.name });
+const pub = p => {
+  const o = { id: p.id, name: p.name };
+  if (p.color) o.color = p.color;
+  return o;
+};
 
 // ---------- 이 기기에 저장하는 로그인 정보 ----------
-// auth: { [profileId]: { token, name } }, session: { profileId }
+// auth: { [profileId]: { token, name, color? } }, session: { profileId }
 function saveToken(profile, token) {
-  const a = read(K.auth, {}); a[profile.id] = { token, name: profile.name }; write(K.auth, a);
+  const a = read(K.auth, {}); a[profile.id] = { ...pub(profile), token }; delete a[profile.id].id; write(K.auth, a);
   write(K.session, { profileId: profile.id });
+}
+// 이름·색을 바꾸면 이 기기에 둔 프로필 정보도 같이 바꾼다
+function saveProfileInfo(profile) {
+  const a = read(K.auth, {}); if (!a[profile.id]) return;
+  a[profile.id] = { ...pub(profile), token: a[profile.id].token }; delete a[profile.id].id; write(K.auth, a);
 }
 function dropToken(profileId) {
   const a = read(K.auth, {}); delete a[profileId]; write(K.auth, a);
@@ -34,7 +45,7 @@ function dropToken(profileId) {
 function session() {
   const s = read(K.session, null);
   const a = s && read(K.auth, {})[s.profileId];
-  return a && a.token ? { profile: { id: s.profileId, name: a.name }, token: a.token } : null;
+  return a && a.token ? { profile: { ...a, id: s.profileId }, token: a.token } : null;
 }
 function need() {
   const s = session();
@@ -59,7 +70,9 @@ async function request(method, path, { body, auth } = {}) {
   try { data = await res.json(); } catch (e) { /* body 없음 */ }
   if (res.ok) return data;
 
-  const message = data && data.message;
+  let message = data && data.message;
+  // 서버에 아직 없는 주소면 API Gateway가 영어로 답한다
+  if (message === 'Missing Authentication Token') message = '아직 서버에 준비되지 않은 기능이에요';
   // 보호 API의 401: token이 없거나 만료됨 → 저장된 token을 지우고 프로필 고르기로
   if (res.status === 401 && auth) {
     dropToken(auth.profile.id);
@@ -118,6 +131,29 @@ async function leaveProfile() {
   return true;
 }
 
+// ---------- 설정: 이름·색 바꾸기, 프로필 삭제 ----------
+// PATCH /profiles/{id}  body: 바꿀 것만 { name?, color? }  → 바뀐 프로필
+async function updateProfile(fields) {
+  const s = need();
+  const body = {};
+  if (fields.name !== undefined) {
+    body.name = String(fields.name || '').trim();
+    if (!body.name) return fail('BAD_NAME', '이름을 입력해주세요');
+  }
+  if (fields.color !== undefined) body.color = fields.color;
+  const p = pub(await request('PATCH', `/profiles/${encodeURIComponent(s.profile.id)}`, { auth: s, body }));
+  saveProfileInfo(p);
+  return p;
+}
+// DELETE /profiles/{id}  body: { pin }  PIN이 틀리면 서버는 403을 준다 (401은 token 만료로 쓰므로)
+async function deleteProfile(pin) {
+  const s = need();
+  if (!/^\d{4}$/.test(pin)) return fail('BAD_PIN_FORMAT', 'PIN은 숫자 4자리예요');
+  await request('DELETE', `/profiles/${encodeURIComponent(s.profile.id)}`, { auth: s, body: { pin: String(pin) } });
+  dropToken(s.profile.id);
+  return true;
+}
+
 // ---------- 일 기록 ----------
 async function listGigs() {
   const s = need();
@@ -149,5 +185,6 @@ async function deleteGig(id) {
 
 export {
   listProfiles, createProfile, verifyPin, hasSavedPin, useSavedPin, currentProfile, leaveProfile,
+  updateProfile, deleteProfile,
   listGigs, getGig, createGig, updateGig, deleteGig,
 };

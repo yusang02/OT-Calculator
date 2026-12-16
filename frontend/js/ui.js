@@ -38,6 +38,16 @@ export function band(el, dir) {
     { duration: 480, easing: 'cubic-bezier(.2,.8,.2,1)' });
 }
 
+// ---------- 프로필 아바타 ----------
+// 고를 수 있는 색. 서버에 색이 없으면 id로 하나를 정해서 늘 같은 색이 나온다
+export const AVATAR = ['#3182f6', '#00b386', '#f59f00', '#8b5cf6', '#f0597a', '#14b8c4', '#ff7a2f', '#6b7684'];
+export function avatarColor(p) {
+  if (p && AVATAR.includes(p.color)) return p.color;
+  let h = 0; for (const c of String(p && p.id || '')) h = (h * 31 + c.codePointAt(0)) >>> 0;
+  return AVATAR[h % 6];  // 예전 6색 안에서
+}
+export const initial = p => [...String(p && p.name || '')][0] || '?';
+
 // ---------- 공통 ----------
 const FLOW = ['gig', 'days', 'day'];
 export function show(step) {
@@ -49,7 +59,8 @@ export function show(step) {
   $('switch').hidden = step !== 'home';
   $('sub').hidden = !((step === 'result' && S.viewing) || step === 'day');
   $('sub').textContent = step === 'day' ? '여기까지 저장' : '삭제';
-  $('ctaWrap').hidden = step === 'profiles';
+  $('ctaWrap').hidden = step === 'profiles' || step === 'settings';
+  $('cta').classList.toggle('danger', step === 'delprofile');
   $('barWrap').classList.toggle('off', !(FLOW.includes(step) || (step === 'result' && !S.viewing)));
   $('cta').disabled = false;
   window.scrollTo(0, 0);

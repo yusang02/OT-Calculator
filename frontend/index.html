@@ -6,6 +6,10 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#17171c" media="(prefers-color-scheme: dark)">
 <title>OTOT</title>
+<script>
+  // 화면 모드(라이트/다크/시스템)를 그리기 전에 적용해서 깜빡이지 않게 한다. 바꾸는 곳: js/theme.js
+  (function () { var t = localStorage.getItem('otot.theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; })();
+</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="css/style.css">
 <script type="module" src="js/main.js"></script>
@@ -18,7 +22,7 @@
     </button>
     <div class="nav-right">
       <div class="run" id="run" hidden aria-live="polite">누적 <b class="num" id="runV">RM 0</b></div>
-      <button class="nav-text" id="switch" hidden aria-label="프로필">프로필</button>
+      <button class="nav-text" id="switch" hidden aria-label="설정">프로필</button>
     </div>
   </div>
   <div class="bar off" id="barWrap"><div id="bar"></div></div>
@@ -53,6 +57,55 @@
     <section class="screen" id="s-home">
       <h1 class="title">일한 기록</h1>
       <div id="homeList"></div>
+    </section>
+
+    <!-- 설정 -->
+    <section class="screen" id="s-settings">
+      <div class="me">
+        <span class="av" id="setAv"></span>
+        <div class="nm" id="setName"></div>
+      </div>
+      <div class="set-group">
+        <button class="set-item" id="goName">
+          <span class="k">이름</span><span class="v" id="setNameV"></span>
+          <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="set-item static"><span class="k">프로필 색</span></div>
+        <div class="swatches" id="swatches" role="radiogroup" aria-label="프로필 색"></div>
+      </div>
+      <div class="sep"></div>
+      <div class="set-group">
+        <div class="set-item static"><span class="k">화면 모드</span></div>
+        <div class="seg" id="themeSeg" role="radiogroup" aria-label="화면 모드">
+          <i class="thumb"></i>
+          <button data-t="light" role="radio">라이트</button>
+          <button data-t="dark" role="radio">다크</button>
+          <button data-t="system" role="radio">시스템</button>
+        </div>
+      </div>
+      <div class="sep"></div>
+      <div class="set-group">
+        <button class="set-item" id="goSwitch"><span class="k">프로필 바꾸기</span></button>
+        <button class="set-item danger" id="goDelete"><span class="k">프로필 삭제</span></button>
+      </div>
+    </section>
+
+    <!-- 설정: 이름 바꾸기 -->
+    <section class="screen" id="s-rename">
+      <h1 class="title">새 이름을 알려주세요</h1>
+      <div class="form">
+        <div class="field"><label for="rnName">이름</label><input class="tx" type="text" id="rnName" maxlength="20" autocomplete="off"><p class="err" id="rnErr"></p></div>
+      </div>
+    </section>
+
+    <!-- 설정: 프로필 삭제 -->
+    <section class="screen" id="s-delprofile">
+      <p class="eyebrow" id="dpName"></p>
+      <h1 class="title">프로필을 삭제할까요?</h1>
+      <p class="meta">저장한 일한 기록도 모두 지워지고<br>되돌릴 수 없어요.</p>
+      <div class="form">
+        <div class="field"><label for="dpPin">확인을 위해 PIN을 입력해주세요</label><input class="pin" type="password" id="dpPin" inputmode="numeric" maxlength="4" autocomplete="current-password"><p class="err" id="dpErr"></p></div>
+      </div>
     </section>
 
     <!-- 새 일: 콘서트·역할·시작 날짜 -->

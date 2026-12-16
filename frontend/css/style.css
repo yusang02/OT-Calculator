@@ -14,8 +14,23 @@
   --blue-weak: #e8f3ff;
   --r: 16px;
 }
+/* 다크: 시스템 설정을 따르거나(data-theme 없음), 설정에서 다크를 고른 경우(data-theme="dark") */
+:root { color-scheme: light; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #17171c;
+  --text: #f9fafb;
+  --sub: #9ea5b0;
+  --weak: #5c6370;
+  --fill: #2c2c35;
+  --line: #2c2c35;
+  --blue: #4593fc;
+  --blue-press: #6aa8ff;
+  --blue-weak: #1c2a44;
+}
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
     --bg: #17171c;
     --text: #f9fafb;
     --sub: #9ea5b0;
@@ -88,7 +103,7 @@ main { flex: 1; padding: 28px 24px 180px; }
   width: 100%; height: 64px; border: 2px solid transparent; border-radius: var(--r); background: var(--fill);
   color: var(--text); font: inherit; font-size: 20px; font-weight: 600; padding: 0 12px; outline: none; min-width: 0;
   font-variant-numeric: tabular-nums; -webkit-appearance: none; appearance: none; transition: border-color .2s;
-  color-scheme: light dark;
+  color-scheme: inherit;
 }
 .field input:focus { border-color: var(--blue); }
 .field input::placeholder { color: var(--weak); }
@@ -270,5 +285,35 @@ main { flex: 1; padding: 28px 24px 180px; }
 .memo textarea {
   display: block; width: 100%; resize: none; overflow: hidden; border: none; background: none;
   color: var(--sub); font: inherit; font-size: 15px; line-height: 1.6;
-  padding: 4px 0 14px; outline: none; -webkit-appearance: none; appearance: none; color-scheme: light dark;
+  padding: 4px 0 14px; outline: none; -webkit-appearance: none; appearance: none; color-scheme: inherit;
 }
+
+/* 설정 */
+.me { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 4px; }
+.me .av { width: 88px; height: 88px; border-radius: var(--r); display: grid; place-items: center; font-size: 34px; font-weight: 700; color: #fff; transition: background-color .35s; }
+.me .av.pop { animation: pop .5s cubic-bezier(.34,1.4,.64,1); transform-origin: center; }
+.me .nm { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.set-group { margin-top: 20px; }
+.sep + .set-group { margin-top: 0; }
+.set-item { width: calc(100% + 24px); margin: 0 -12px; display: flex; align-items: center; gap: 12px; padding: 16px 12px; border: none; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; border-radius: 12px; }
+button.set-item:active { background: var(--fill); }
+.set-item.static { cursor: default; padding-bottom: 12px; }
+.set-item .k { flex: 1; font-size: 16px; font-weight: 600; }
+.set-item .v { font-size: 16px; color: var(--sub); max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.set-item .chev { color: var(--weak); flex-shrink: 0; margin-left: -4px; }
+.set-item.danger .k { color: #f04452; font-weight: 500; }
+.swatches { display: flex; justify-content: space-between; gap: 8px; padding: 0 0 12px; }
+.swatches button { width: 36px; height: 36px; border-radius: 50%; border: none; cursor: pointer; position: relative; flex-shrink: 0; transition: transform .15s; }
+.swatches button:active { transform: scale(.9); }
+.swatches button::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid var(--text); opacity: 0; transform: scale(.8); transition: opacity .2s, transform .25s cubic-bezier(.34,1.4,.64,1); }
+.swatches button.on::after { opacity: 1; transform: none; }
+.seg { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; margin-bottom: 12px; background: var(--fill); border-radius: 12px; }
+.seg .thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: 9px; background: var(--bg); box-shadow: 0 1px 3px rgba(0,0,0,.08); transition: transform .35s cubic-bezier(.16,1,.3,1); }
+:root[data-theme="dark"] .seg .thumb { background: #45454f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .seg .thumb { background: #45454f; } }
+.seg button { position: relative; height: 40px; border: none; background: none; color: var(--sub); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; transition: color .2s; }
+.seg button.on { color: var(--text); font-weight: 600; }
+.cta.danger { background: #f04452; }
+.cta.danger:active { background: #d22030; }
+@media (prefers-reduced-motion: reduce) { .seg .thumb, .me .av, .swatches button::after { transition: none; } .me .av.pop { animation: none; } }
+.set-group:last-child .set-item .k { font-weight: 500; }
