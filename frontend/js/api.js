@@ -130,6 +130,13 @@ async function leaveProfile() {
   localStorage.removeItem(K.session);
   return true;
 }
+// 로그아웃: 이 기기에 둔 token까지 지워서 다음에 들어올 때 PIN을 다시 묻는다
+async function logout() {
+  const s = read(K.session, null);
+  if (s) dropToken(s.profileId);
+  localStorage.removeItem(K.session);
+  return true;
+}
 
 // ---------- 설정: 이름·색 바꾸기, 프로필 삭제 ----------
 // PATCH /profiles/{id}  body: 바꿀 것만 { name?, color? }  → 바뀐 프로필
@@ -184,7 +191,7 @@ async function deleteGig(id) {
 }
 
 export {
-  listProfiles, createProfile, verifyPin, hasSavedPin, useSavedPin, currentProfile, leaveProfile,
+  listProfiles, createProfile, verifyPin, hasSavedPin, useSavedPin, currentProfile, leaveProfile, logout,
   updateProfile, deleteProfile,
   listGigs, getGig, createGig, updateGig, deleteGig,
 };

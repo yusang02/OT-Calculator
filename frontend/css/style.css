@@ -301,7 +301,6 @@ button.set-item:active { background: var(--fill); }
 .set-item .k { flex: 1; font-size: 16px; font-weight: 600; }
 .set-item .v { font-size: 16px; color: var(--sub); max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .set-item .chev { color: var(--weak); flex-shrink: 0; margin-left: -4px; }
-.set-item.danger .k { color: #f04452; font-weight: 500; }
 .swatches { display: flex; justify-content: space-between; gap: 8px; padding: 0 0 12px; }
 .swatches button { width: 36px; height: 36px; border-radius: 50%; border: none; cursor: pointer; position: relative; flex-shrink: 0; transition: transform .15s; }
 .swatches button:active { transform: scale(.9); }
@@ -316,4 +315,8 @@ button.set-item:active { background: var(--fill); }
 .cta.danger { background: #f04452; }
 .cta.danger:active { background: #d22030; }
 @media (prefers-reduced-motion: reduce) { .seg .thumb, .me .av, .swatches button::after { transition: none; } .me .av.pop { animation: none; } }
-.set-group:last-child .set-item .k { font-weight: 500; }
+/* 설정 맨 아래: 로그아웃, 프로필 삭제 */
+.set-foot { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 36px; }
+.set-foot button { border: none; background: none; font: inherit; font-size: 15px; font-weight: 500; color: var(--sub); padding: 10px 16px; border-radius: 12px; cursor: pointer; }
+.set-foot button:active { background: var(--fill); }
+.set-foot .danger { color: #f04452; font-size: 14px; }

@@ -1,5 +1,5 @@
 // 설정: 목록 화면 오른쪽 위 이름 pill을 누르면 열린다
-// 이름 바꾸기, 프로필 색, 화면 모드, 프로필 바꾸기, 프로필 삭제(PIN 다시 확인)
+// 이름 바꾸기, 프로필 색, 화면 모드, 로그아웃, 프로필 삭제(PIN 다시 확인)
 import * as api from '../api.js';
 import { S } from '../state.js';
 import { $, show, band, replay, oops, AVATAR, avatarColor, initial } from '../ui.js';
@@ -86,8 +86,8 @@ export async function submitRename() {
   S.busy = false; if (S.step === 'rename') renderRename();
 }
 
-// ---------- 프로필 바꾸기 ----------
-$('goSwitch').onclick = async () => { await api.leaveProfile(); openProfiles(); };
+// ---------- 로그아웃: 다음에 이 프로필로 들어올 때 PIN을 다시 묻는다 ----------
+$('goSwitch').onclick = async () => { await api.logout(); openProfiles(); };
 
 // ---------- 프로필 삭제: PIN을 다시 받는다 ----------
 $('goDelete').onclick = () => {
