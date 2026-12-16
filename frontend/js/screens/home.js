@@ -9,7 +9,7 @@ import { openSaved } from './result.js';
 export async function openHome(justSaved) {
   S.viewing = null;
   show('home');
-  $('switch').textContent = S.profile ? S.profile.name : '프로필';  // 오른쪽 위에 지금 프로필 이름 (나중에 설정으로 연결할 자리)
+  $('switch').textContent = S.profile ? S.profile.name : '프로필';  // 오른쪽 위에 지금 프로필 이름. 누르면 설정
   $('cta').textContent = '+ 새 일';
   let gigs;
   try { gigs = await api.listGigs(); } catch (e) { if (e.code === 'NO_SESSION') return openProfiles(); return oops(e); }

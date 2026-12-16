@@ -1,10 +1,8 @@
 // 프로필 고르기, 새 프로필, PIN
 import * as api from '../api.js';
 import { S } from '../state.js';
-import { $, esc, show, band } from '../ui.js';
+import { $, esc, show, band, avatarColor, initial } from '../ui.js';
 import { openHome } from './home.js';
-
-const AVATAR = ['#3182f6', '#00b386', '#f59f00', '#8b5cf6', '#f0597a', '#14b8c4'];
 
 export async function openProfiles() {
   S.profile = null;
@@ -20,9 +18,9 @@ export async function openProfiles() {
     return;
   }
   show('profiles');
-  $('profiles').innerHTML = list.map((p, i) => `
+  $('profiles').innerHTML = list.map(p => `
     <button class="pf" data-id="${esc(p.id)}" data-name="${esc(p.name)}">
-      <span class="av" style="background:${AVATAR[i % AVATAR.length]}">${esc([...p.name][0] || '?')}</span>
+      <span class="av" style="background:${avatarColor(p)}">${esc(initial(p))}</span>
       <span class="nm">${esc(p.name)}</span>
     </button>`).join('') + `
     <button class="pf add" id="addProfile"><span class="av">+</span><span class="nm">새 프로필</span></button>`;
@@ -89,4 +87,3 @@ export async function submitPin() {
   }
   S.busy = false; renderPin(); $('pin').focus();
 }
-$('switch').onclick = async () => { await api.leaveProfile(); openProfiles(); };

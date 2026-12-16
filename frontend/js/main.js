@@ -8,12 +8,15 @@ import { openHome } from './screens/home.js';
 import { newGig, openGig, openDays, startDays } from './screens/new-gig.js';
 import { entry, openDay, nextDay } from './screens/day.js';
 import { openResult, save, removeViewing } from './screens/result.js';
+import { openSettings, submitRename, submitDelete } from './screens/settings.js';
 
 $('cta').onclick = () => {
   if ($('cta').disabled) return;
   ({
     newprofile: submitNewProfile,
     pin: submitPin,
+    rename: submitRename,
+    delprofile: submitDelete,
     home: newGig,
     gig: openDays,
     days: startDays,
@@ -41,7 +44,8 @@ $('back').onclick = () => {
   switch (S.step) {
     case 'home': return api.leaveProfile().then(openProfiles);  // 목록에서 뒤로: 프로필 고르기로
     case 'newprofile': case 'pin': return openProfiles();
-    case 'gig': return openHome();
+    case 'gig': case 'settings': return openHome();
+    case 'rename': case 'delprofile': return openSettings();
     case 'days': return openGig();
     case 'result':
       if (S.viewing) return openHome();
@@ -53,6 +57,8 @@ $('back').onclick = () => {
       return openDays();
   }
 };
+
+$('switch').onclick = openSettings;  // 목록 오른쪽 위 이름 pill → 설정
 
 document.addEventListener('keydown', ev => {
   if (ev.key === 'Enter' && !$('cta').disabled && !$('ctaWrap').hidden && S.step !== 'result' && S.step !== 'home') $('cta').click();
