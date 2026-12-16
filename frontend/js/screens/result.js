@@ -118,7 +118,7 @@ async function showKrw() {
   if (!fx) return;
   $('krw').textContent = won(amt * fx.rate);
   const [, m, d] = (fx.date || '').split('-');
-  $('krwTip').innerHTML = `<b class="num">1 RM = ₩${Math.round(fx.rate).toLocaleString('ko-KR')}</b>` + (m ? `<br>${+m}월 ${+d}일 환율 기준` : '');
+  $('krwTip').innerHTML = `<b class="num">1 RM = ₩${Math.round(fx.rate).toLocaleString('ko-KR')}</b>` + (m ? `<br>${+m}/${+d} 기준` : '');
 }
 // ⓘ 누르면 적용한 환율을 작은 말풍선으로. 다른 곳을 누르면 닫힌다
 function krwTip(open) {
@@ -127,7 +127,7 @@ function krwTip(open) {
   if (open) {
     // 말풍선 꼬리를 아이콘 가운데에 맞춘다
     const i = $('krwInfo').getBoundingClientRect(), t = $('krwTip').getBoundingClientRect();
-    $('krwTip').style.setProperty('--tip-x', (t.right - (i.left + i.width / 2) - 6) + 'px');
+    $('krwTip').style.setProperty('--tip-x', (i.left + i.width / 2 - t.left - 6) + 'px');
   }
 }
 $('krwInfo').onclick = ev => { ev.stopPropagation(); krwTip($('krwTip').hidden); };
