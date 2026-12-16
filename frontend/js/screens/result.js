@@ -107,5 +107,5 @@ export async function removeViewing() {
   if (!S.viewing || !confirm(`'${S.viewing.concert}' 기록을 삭제할까요?`)) return;
   try { await api.deleteGig(S.viewing.id); toast('삭제했어요'); openHome(); } catch (e) { oops(e); }
 }
-// 저장한 일의 공연 이름·역할 고치기 (날짜는 그대로)
+// 저장한 일의 공연 이름·역할·시작 날짜 고치기 (일수는 그대로)
 $('infoEdit').onclick = () => editGig();

@@ -67,7 +67,6 @@ main { flex: 1; padding: 28px 24px 180px; }
 .eyerow .eyebrow { min-width: 0; overflow-wrap: anywhere; }
 .fix { flex: none; border: none; background: none; color: var(--blue); font: inherit; font-size: 15px; font-weight: 600; padding: 4px 0 4px 8px; cursor: pointer; }
 .fix[hidden] { display: none; }
-.field input.tx:disabled { color: var(--sub); background: var(--fill); opacity: .7; -webkit-text-fill-color: var(--sub); cursor: not-allowed; }
 .title .em { font-size: 34px; }
 .hint { font-size: 14px; color: var(--sub); margin-top: 12px; text-align: center; }
 .title { font-size: 26px; line-height: 1.38; font-weight: 700; letter-spacing: -0.02em; margin-top: 8px; white-space: pre-line; }

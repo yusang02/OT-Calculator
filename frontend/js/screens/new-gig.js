@@ -18,17 +18,16 @@ export function openGig() {
   $('concert').value = S.gig.concert;
   $('roleCustom').value = S.gig.custom ? S.gig.role : '';
   $('start').value = S.gig.start;
-  // 저장한 일의 이름·역할 고치기: 같은 화면을 쓰되 날짜는 못 바꾼다
+  // 저장한 일 고치기: 같은 화면을 쓴다. 일수는 그대로 두고 시작 날짜만 옮긴다
   const ed = !!S.editing;
-  $('gigTitle').textContent = ed ? '공연 이름과 역할을\n고쳐 주세요' : '어떤 일이었나요?';
-  $('start').disabled = ed;
+  $('gigTitle').textContent = ed ? '공연 정보를\n고쳐 주세요' : '어떤 일이었나요?';
   $('cta').textContent = ed ? '완료' : '다음';
   if (ed) $('barWrap').classList.add('off');
   renderGig();
 }
 // 결과 화면의 "수정": 고치기 전 값을 기억해 두고 같은 화면을 연다
 export function editGig() {
-  S.editing = { concert: S.gig.concert, role: S.gig.role };
+  S.editing = { concert: S.gig.concert, role: S.gig.role, start: S.gig.start };
   S.gig.custom = !ROLES.includes(S.gig.role);
   openGig();
 }
@@ -36,8 +35,8 @@ export function editGig() {
 export function finishEdit() {
   const g = S.gig, was = S.editing;
   g.concert = g.concert.trim(); g.role = g.role.trim();
-  if (!g.concert || !g.role) return;
-  if (g.concert !== was.concert || g.role !== was.role) S.dirty = true;
+  if (!g.concert || !g.role || !g.start) return;
+  if (g.concert !== was.concert || g.role !== was.role || g.start !== was.start) S.dirty = true;
   S.editing = null;
   openResult();
 }
@@ -51,7 +50,7 @@ function renderGig() {
   const g = S.gig;
   document.querySelectorAll('#roles .chip').forEach(c => c.classList.toggle('on', g.custom ? !!c.dataset.custom : c.dataset.role === g.role && !!g.role));
   $('roleCustom').hidden = !g.custom;
-  $('startDow').textContent = g.start ? `${dow(g.start)}요일부터` + (S.editing ? ' · 날짜는 바꿀 수 없어요' : '') : '';
+  $('startDow').textContent = g.start ? `${dow(g.start)}요일부터` : '';
   $('cta').disabled = !(g.concert.trim() && g.role.trim() && g.start);
 }
 $('concert').oninput = () => { S.gig.concert = $('concert').value; renderGig(); };
