@@ -115,6 +115,7 @@ async function showKrw() {
   const fx = amt > 0 ? await getRate() : null;
   if (krwAmount() !== amt) return; // 기다리는 사이 금액이 바뀌었으면 그 뒤 호출에 맡긴다
   $('krwRow').hidden = !fx;
+  $('krwRow').classList.toggle('got', hasGot());
   if (!fx) return;
   $('krw').textContent = won(amt * fx.rate);
   const [, m, d] = (fx.date || '').split('-');
