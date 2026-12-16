@@ -4,10 +4,11 @@ import { S } from '../state.js';
 import { today, dow } from '../calc.js';
 import { $, esc, show, setBar, roll, band } from '../ui.js';
 import { openDay } from './day.js';
+import { openResult } from './result.js';
 
 export function newGig() {
   S.gig = { concert: '', role: '', custom: false, start: today(), memo: '' };
-  S.entries = []; S.days = 5; S.viewing = null; S.fromResult = false;
+  S.entries = []; S.days = 5; S.viewing = null; S.fromResult = false; S.editing = null;
   openGig();
 }
 $('roles').innerHTML = ROLES.map(r => `<button class="chip" data-role="${esc(r)}">${esc(r)}</button>`).join('') + '<button class="chip" data-custom="1">직접 입력</button>';
@@ -17,8 +18,33 @@ export function openGig() {
   $('concert').value = S.gig.concert;
   $('roleCustom').value = S.gig.custom ? S.gig.role : '';
   $('start').value = S.gig.start;
-  $('cta').textContent = '다음';
+  // 저장한 일 고치기: 같은 화면을 쓴다. 일수는 그대로 두고 시작 날짜만 옮긴다
+  const ed = !!S.editing;
+  $('gigTitle').textContent = ed ? '공연 정보를\n고쳐 주세요' : '어떤 일이었나요?';
+  $('cta').textContent = ed ? '완료' : '다음';
+  if (ed) $('barWrap').classList.add('off');
   renderGig();
+}
+// 결과 화면의 "수정": 고치기 전 값을 기억해 두고 같은 화면을 연다
+export function editGig() {
+  S.editing = { concert: S.gig.concert, role: S.gig.role, start: S.gig.start };
+  S.gig.custom = !ROLES.includes(S.gig.role);
+  openGig();
+}
+// 완료: 바뀐 게 있으면 결과 화면 버튼이 '저장'이 된다 (저장은 거기서 한 번에)
+export function finishEdit() {
+  const g = S.gig, was = S.editing;
+  g.concert = g.concert.trim(); g.role = g.role.trim();
+  if (!g.concert || !g.role || !g.start) return;
+  if (g.concert !== was.concert || g.role !== was.role || g.start !== was.start) S.dirty = true;
+  S.editing = null;
+  openResult();
+}
+// 뒤로: 고친 건 버리고 결과 화면으로
+export function cancelEdit() {
+  Object.assign(S.gig, S.editing);
+  S.editing = null;
+  openResult();
 }
 function renderGig() {
   const g = S.gig;

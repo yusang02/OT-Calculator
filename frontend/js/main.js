@@ -5,13 +5,14 @@ import { calc } from './calc.js';
 import { $ } from './ui.js';
 import { openProfiles, submitNewProfile, submitPin } from './screens/profiles.js';
 import { openHome } from './screens/home.js';
-import { newGig, openGig, openDays, startDays } from './screens/new-gig.js';
+import { newGig, openGig, openDays, startDays, finishEdit, cancelEdit } from './screens/new-gig.js';
 import { entry, openDay, nextDay } from './screens/day.js';
 import { openResult, save, removeViewing } from './screens/result.js';
 import { openSettings, submitRename, submitDelete } from './screens/settings.js';
 
 $('cta').onclick = () => {
   if ($('cta').disabled) return;
+  if (S.step === 'gig' && S.editing) return finishEdit();  // 저장한 일의 이름·역할 고치기
   ({
     newprofile: submitNewProfile,
     pin: submitPin,
@@ -41,6 +42,7 @@ $('sub').onclick = async () => {
 };
 
 $('back').onclick = () => {
+  if (S.step === 'gig' && S.editing) return cancelEdit();
   switch (S.step) {
     case 'home': return api.leaveProfile().then(openProfiles);  // 목록에서 뒤로: 프로필 고르기로
     case 'newprofile': case 'pin': return openProfiles();

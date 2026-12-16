@@ -6,6 +6,7 @@ import { $, esc, show, setBar, roll, replay, toast, oops } from '../ui.js';
 import { openHome } from './home.js';
 import { openProfiles } from './profiles.js';
 import { openDay } from './day.js';
+import { editGig } from './new-gig.js';
 
 export function openResult() {
   const { rs, filled, base, ot, otMin, mins } = totals(S.entries);
@@ -14,6 +15,7 @@ export function openResult() {
   show('result');
   setBar(1);
   $('resEyebrow').textContent = S.gig.concert;
+  $('infoEdit').hidden = !v;
   const first = dateOf(0), last = dateOf(S.days - 1);
   $('resMeta').innerHTML = esc(S.gig.role) + (first ? `<br>${range(first, last)}` : '');
   const rollMs = roll($('total'), base + ot, 0);
@@ -137,3 +139,5 @@ export async function removeViewing() {
   if (!S.viewing || !confirm(`'${S.viewing.concert}' 기록을 삭제할까요?`)) return;
   try { await api.deleteGig(S.viewing.id); toast('삭제했어요'); openHome(); } catch (e) { oops(e); }
 }
+// 저장한 일의 공연 이름·역할·시작 날짜 고치기 (일수는 그대로)
+$('infoEdit').onclick = () => editGig();
