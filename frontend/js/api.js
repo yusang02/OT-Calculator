@@ -8,8 +8,9 @@
 
 Profile 형태: { id, name, color? }  color는 서버가 주면 쓰고, 없으면 화면이 id로 색을 정한다. 아바타 글자는 이름 첫 글자.
 
-Gig 형태: { id, concert, role, memo, days: [{ date, mode, tin, tout, over24 }], base, ot, total, createdAt }
+Gig 형태: { id, concert, role, memo, receivedAmount, days: [{ date, mode, tin, tout, over24 }], base, ot, total, createdAt }
 memo는 선택(없으면 '')이고 공연 전체에 하나만 둔다.
+receivedAmount는 실제로 받은 금액(RM, 숫자). 아직 안 적었으면 null.
 base/ot/total은 서버가 계산한 값을 그대로 쓴다.
 */
 import { API_BASE } from './config.js';
@@ -85,6 +86,7 @@ const gigBody = gig => ({
   concert: String(gig.concert || '').trim(),
   role: String(gig.role || '').trim(),
   memo: String(gig.memo || '').trim(),
+  receivedAmount: gig.receivedAmount == null ? null : Number(gig.receivedAmount),
   days: gig.days.map(d => ({ date: d.date, mode: d.mode || null, tin: d.tin || '', tout: d.tout || '', over24: !!d.over24 })),
 });
 

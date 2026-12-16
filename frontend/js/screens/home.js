@@ -23,7 +23,9 @@ export async function openHome(justSaved) {
       <button class="gig${g.id === justSaved ? ' new' : ''}" data-id="${esc(g.id)}">
         <span class="db"><b class="num">${pd(a).getDate()}</b><span>${dow(a)}</span>${left(g) ? '<i class="dot" aria-label="아직 다 안 적었어요"></i>' : ''}</span>
         <span class="mid"><div class="t">${esc(g.concert)}</div><div class="s">${esc(g.role)}</div></span>
-        <span class="p num">${rm(g.total)}</span>
+        ${g.receivedAmount != null
+          ? `<span class="p num">${rm(Number(g.receivedAmount))}</span>`
+          : `<span class="p num est-amt" aria-label="예상 금액 ${rm(g.total)}">${rm(g.total)}</span>`}
       </button>`;
   }).join('');
   $('homeList').querySelectorAll('.gig').forEach((d, i) => { d.classList.add('in'); d.style.animationDelay = Math.min(0.15 + i * 0.04, 0.6) + 's'; });

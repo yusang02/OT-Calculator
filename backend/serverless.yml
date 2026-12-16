@@ -116,6 +116,32 @@ functions:
           method: post
           cors: true
 
+  update-profile:
+    handler: functions/update-profile/handler.handler
+    events:
+      - http:
+          path: profiles/{profileId}
+          method: patch
+          cors: true
+          authorizer:
+            name: authorizer
+            type: token
+            identitySource: method.request.header.Authorization
+            resultTtlInSeconds: 300
+
+  delete-profile:
+    handler: functions/delete-profile/handler.handler
+    events:
+      - http:
+          path: profiles/{profileId}
+          method: delete
+          cors: true
+          authorizer:
+            name: authorizer
+            type: token
+            identitySource: method.request.header.Authorization
+            resultTtlInSeconds: 300
+
   authorizer:
     handler: functions/authorizer/handler.handler
 

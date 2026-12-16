@@ -155,6 +155,13 @@
     <section class="screen" id="s-result">
       <p class="eyebrow" id="resEyebrow"></p>
       <h1 class="title"><span class="em num" id="total">RM 0</span></h1>
+      <div class="got" id="got">
+        <button class="add" id="gotAdd"><span class="plus">+</span> 받은 금액 입력</button>
+        <button class="val" id="gotVal" hidden>받은 금액 <b class="num" id="gotNum"></b></button>
+        <label class="edit" id="gotEdit" hidden>받은 금액 <span class="num">RM</span>
+          <input id="gotIn" class="num" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0" aria-label="받은 금액">
+        </label>
+      </div>
       <p class="meta" id="resMeta"></p>
       <div class="rows">
         <div class="row"><div class="k">기본 일당</div><div class="v num" id="basePay"></div></div>

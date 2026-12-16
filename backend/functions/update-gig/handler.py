@@ -1,6 +1,6 @@
 from common.calc import calc_gig
 from common.db import TABLE
-from common.gig import check_gig_fields, clean_days, now, read_body, to_api
+from common.gig import check_gig_fields, clean_days, now, read_body, to_amount, to_api
 from common.response import response
 from common.auth import require_owner
 
@@ -30,6 +30,8 @@ def handler(event, context):
         item["days"] = clean_days(body["days"])
     if "memo" in body:
         item["memo"] = (body["memo"] or "").strip()
+    if "receivedAmount" in body:
+        item["receivedAmount"] = to_amount(body["receivedAmount"])
 
     item.update(calc_gig(item["days"]))
     item["updatedAt"] = now()

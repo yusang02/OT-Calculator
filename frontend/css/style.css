@@ -322,3 +322,21 @@ button.set-item:active { background: var(--fill); }
 .set-foot button { border: none; background: none; font: inherit; font-size: 15px; font-weight: 500; color: var(--sub); padding: 10px 16px; border-radius: 12px; cursor: pointer; }
 .set-foot button:active { background: var(--fill); }
 .set-foot .danger { color: #f04452; font-size: 14px; }
+/* 결과: 실제 받은 금액. 총액 바로 아래 작은 회색 한 줄.
+   비어 있으면 파란 "+ 받은 금액 입력", 적으면 금액만 굵게, 누르면 다시 고친다 */
+.got { margin-top: 8px; font-size: 15px; color: var(--sub); min-height: 28px; display: flex; align-items: center; }
+.got button { border: none; background: none; font: inherit; padding: 2px 0; cursor: pointer; text-align: left; }
+.got .add { display: inline-flex; align-items: center; gap: 6px; color: var(--blue); font-weight: 600; }
+.got .add .plus { font-size: 18px; line-height: 1; }
+.got .val { color: var(--sub); }
+.got .val b { color: var(--text); font-weight: 700; margin-left: 4px; }
+.got .edit { display: inline-flex; align-items: center; gap: 4px; }
+.got .edit .num { color: var(--text); font-weight: 700; margin-left: 4px; }
+.got input {
+  width: 9em; border: none; border-bottom: 2px solid var(--blue); background: none; outline: none; border-radius: 0;
+  color: var(--text); font: inherit; font-weight: 700; padding: 2px 0; -webkit-appearance: none; appearance: none;
+}
+.got input::placeholder { color: var(--weak); }
+.got [hidden] { display: none; }
+/* 목록: 받은 금액이 아직 없으면 예상 금액을 회색으로 */
+.gig .p.est-amt { color: var(--sub); font-weight: 500; }

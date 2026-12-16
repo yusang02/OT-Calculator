@@ -2,7 +2,7 @@ import uuid
 
 from common.calc import calc_gig
 from common.db import TABLE
-from common.gig import check_gig_fields, clean_days, now, read_body, to_api
+from common.gig import check_gig_fields, clean_days, now, read_body, to_amount, to_api
 from common.response import response
 from common.auth import require_owner
 
@@ -27,6 +27,7 @@ def handler(event, context):
         "concert": body["concert"].strip(),
         "role": body["role"].strip(),
         "memo": (body.get("memo") or "").strip(),
+        "receivedAmount": to_amount(body.get("receivedAmount")),
         "days": days,
         **calc_gig(days),
         "createdAt": now(),
