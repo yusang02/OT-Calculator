@@ -76,9 +76,61 @@ export function show(step) {
   $('cta').classList.toggle('danger', step === 'delprofile');
   $('barWrap').classList.toggle('off', !(FLOW.includes(step) || (step === 'result' && !S.viewing)));
   $('cta').disabled = false;
+  $('sub').disabled = false;
+  busy(null);  // 다른 화면으로 가면 저장 중 표시는 끝
   window.scrollTo(0, 0);
 }
 export const setBar = p => $('bar').style.width = (p * 100) + '%';
 let toastT;
 export function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2500); }
 export const oops = err => toast(err && err.message ? err.message : '문제가 생겼어요. 다시 해주세요');
+
+// ---------- 저장 중 버튼 ----------
+// 누른 버튼은 글자 대신 작은 로딩 표시를 돌리고, 아래 버튼 두 개는 모두 잠가서 두 번 눌리지 않게 한다.
+// busy(btn) 켜기, busy(null) 끄기(잠금은 각 화면의 render가 다시 정한다)
+export function busy(btn) {
+  for (const b of [$('cta'), $('sub')]) {
+    const on = b === btn;
+    b.classList.toggle('busy', on);
+    if (on) b.setAttribute('aria-busy', 'true'); else b.removeAttribute('aria-busy');
+    if (btn) b.disabled = true;
+  }
+}
+
+// ---------- 오류·오프라인 화면 ----------
+// 서버에 못 닿으면 빈 화면에 멈추지 않고, 이유와 "다시 시도" 버튼을 보여 준다.
+// 인터넷이 다시 연결되면 화면에 떠 있는 "다시 시도"를 알아서 한 번 누른다.
+const offline = e => !navigator.onLine || (e && e.code === 'NETWORK');
+const ICON = {
+  off: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M2.5 8.8a14 14 0 0 1 4.2-2.6M10.4 5.1A14 14 0 0 1 21.5 8.8M5.6 12.3a9 9 0 0 1 3.1-1.9M14 10.2a9 9 0 0 1 4.4 2.1M8.9 15.6a4.6 4.6 0 0 1 6.2 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="19.2" r="1.3" fill="currentColor"/><path d="M3.5 3.5l17 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  err: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.2" stroke="currentColor" stroke-width="2"/><path d="M12 7.2v6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1.3" fill="currentColor"/></svg>',
+};
+export function showError(box, e, retry) {
+  const off = offline(e);
+  box.innerHTML = `
+    <div class="err-view" role="alert">
+      <span class="ic">${off ? ICON.off : ICON.err}</span>
+      <p class="t">${off ? '인터넷에 연결되어 있지 않아요' : '잠시 문제가 생겼어요'}</p>
+      <p class="d">${off ? '연결되면 다시 시도해 주세요' : esc(e && e.message || '잠시 후 다시 시도해 주세요')}</p>
+      <button class="retry">다시 시도</button>
+    </div>`;
+  const b = box.querySelector('.retry');
+  b.onclick = async () => {
+    if (b.classList.contains('busy')) return;
+    b.classList.add('busy'); b.setAttribute('aria-busy', 'true');
+    try { await retry(); } finally { b.classList.remove('busy'); b.removeAttribute('aria-busy'); }
+  };
+}
+// 위쪽 작은 알림: 인터넷이 끊겨 있는 동안 계속 보인다
+function netPill() {
+  let p = $('netPill');
+  if (!p) { p = document.createElement('div'); p.id = 'netPill'; p.className = 'net-pill'; p.setAttribute('role', 'status'); p.textContent = '인터넷 연결이 끊겼어요'; document.body.append(p); }
+  p.classList.toggle('show', !navigator.onLine);
+}
+addEventListener('offline', netPill);
+addEventListener('online', () => {
+  netPill();
+  const r = document.querySelector('.screen.active .err-view .retry');
+  if (r) r.click();
+});
+if (!navigator.onLine) netPill();

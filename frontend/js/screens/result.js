@@ -2,7 +2,7 @@
 import * as api from '../api.js';
 import { S, dateOf } from '../state.js';
 import { totals, to12, show12, range, md, dow, rm, hm } from '../calc.js';
-import { $, esc, show, setBar, roll, replay, toast, oops } from '../ui.js';
+import { $, esc, show, setBar, roll, replay, toast, oops, busy } from '../ui.js';
 import { openHome } from './home.js';
 import { openProfiles } from './profiles.js';
 import { openDay } from './day.js';
@@ -134,9 +134,10 @@ function krwTip(open) {
 $('krwInfo').onclick = ev => { ev.stopPropagation(); krwTip($('krwTip').hidden); };
 document.addEventListener('click', ev => { if (!$('krwTip').hidden && !ev.target.closest('#krwTip')) krwTip(false); });
 // 다 적지 않아도 저장한다. 안 적은 날은 mode 없이 남겨 두고 나중에 이어서 적는다
-export async function save() {
+// btn: 누른 버튼(아래 '저장' 또는 '여기까지 저장'). 저장하는 동안 로딩 표시를 돌리고 두 버튼을 잠근다
+export async function save(btn = $('cta')) {
   if (S.busy) return;
-  S.busy = true; $('cta').disabled = true;
+  S.busy = true; busy(btn);
   const { rs, base, ot } = totals(S.entries);
   const days = S.entries.map((e, i) => rs[i] ? { date: dateOf(i), mode: e.mode, tin: e.tin, tout: e.tout, over24: !!e.over24 } : { date: dateOf(i), mode: null });
   try {
@@ -146,7 +147,7 @@ export async function save() {
     S.busy = false;
     openHome(saved && saved.id);
   } catch (e) {
-    S.busy = false; $('cta').disabled = false;
+    S.busy = false; busy(null); $('cta').disabled = false; $('sub').disabled = false;
     if (e.code === 'NO_SESSION') return openProfiles();
     oops(e);
   }
@@ -164,8 +165,10 @@ export function openSaved(g) {
 }
 // 결과 화면의 삭제
 export async function removeViewing() {
-  if (!S.viewing || !confirm(`'${S.viewing.concert}' 기록을 삭제할까요?`)) return;
-  try { await api.deleteGig(S.viewing.id); toast('삭제했어요'); openHome(); } catch (e) { oops(e); }
+  if (S.busy || !S.viewing || !confirm(`'${S.viewing.concert}' 기록을 삭제할까요?`)) return;
+  S.busy = true; busy($('sub'));
+  try { await api.deleteGig(S.viewing.id); S.busy = false; toast('삭제했어요'); openHome(); }
+  catch (e) { S.busy = false; busy(null); $('cta').disabled = false; $('sub').disabled = false; oops(e); }
 }
 // 저장한 일의 공연 이름·역할·시작 날짜 고치기 (일수는 그대로)
 $('infoEdit').onclick = () => editGig();
