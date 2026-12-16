@@ -57,7 +57,7 @@
 
     <!-- 새 일: 콘서트·역할·시작 날짜 -->
     <section class="screen" id="s-gig">
-      <h1 class="title">어떤 일이었나요?</h1>
+      <h1 class="title" id="gigTitle">어떤 일이었나요?</h1>
       <div class="form">
         <div class="field"><label for="concert">콘서트 이름</label><input class="tx" type="text" id="concert" maxlength="60" autocomplete="off"></div>
         <div class="field"><label>맡은 역할</label><div class="roles" id="roles"></div><input class="tx" type="text" id="roleCustom" maxlength="40" placeholder="역할을 입력해주세요" autocomplete="off" hidden></div>
@@ -101,7 +101,7 @@
 
     <!-- 3. 결과 -->
     <section class="screen" id="s-result">
-      <p class="eyebrow" id="resEyebrow"></p>
+      <div class="eyerow"><p class="eyebrow" id="resEyebrow"></p><button class="fix" id="infoEdit" hidden>수정</button></div>
       <h1 class="title"><span class="em num" id="total">RM 0</span></h1>
       <p class="meta" id="resMeta"></p>
       <div class="rows">
